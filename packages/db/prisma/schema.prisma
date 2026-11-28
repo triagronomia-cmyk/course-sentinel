@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  DIREZIONE
+  AGRONOMO
+  SUPERINTENDENT
+  GREENKEEPER
+}
+
+enum LicenseStatus {
+  TRIAL
+  ACTIVE
+  PAST_DUE
+  SUSPENDED
+}
+
+enum FuelType {
+  GASOLIO
+  BENZINA
+  MISCELA
+  ELETTRICO
+  NESSUNO
+}
+
+enum Language {
+  IT
+  EN
+  FR
+}
+
+model User {
+  id           String             @id @default(cuid())
+  email        String             @unique
+  passwordHash String
+  fullName     String
+  globalRole   Role               @default(GREENKEEPER)
+  language     Language           @default(IT)
+  isActive     Boolean            @default(true)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  memberships  CourseMembership[]
+  workLogs     WorkLog[]          @relation("CreatedByUser")
+}
+
+model Course {
+  id               String        @id @default(cuid())
+  name             String
+  slug             String        @unique
+  country          String        @default("IT")
+  timezone         String        @default("Europe/Rome")
+  currency         String        @default("EUR")
+  latitude         Float
+  longitude        Float
+  licenseStatus    LicenseStatus @default(TRIAL)
+  planName         String        @default("STANDARD")
+  licenseExpiresAt DateTime
+  billingNotes     String?
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+
+  memberships       CourseMembership[]
+  billingRecords    BillingRecord[]
+  employees         Employee[]
+  areas             CourseArea[]
+  workTypes         WorkType[]
+  machines          Machine[]
+  attachments       Attachment[]
+  fuelPrices        FuelPrice[]
+  products          Product[]
+  workLogs          WorkLog[]
+  maintenanceLogs   MaintenanceLog[]
+  weatherDaily      WeatherDaily[]
+  irrigationConfig  IrrigationConfig?
+  irrigationPlans   IrrigationPlan[]
+  lookupWorkArea    LookupWorkArea[]
+  lookupMachineArea LookupMachineArea[]
+  lookupWorkMachine LookupWorkMachine[]
+  lookupWorkAttach  LookupWorkAttachment[]
+}
+
+model CourseMembership {
+  id        String   @id @default(cuid())
+  userId    String
+  courseId  String
+  role      Role
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([userId])
+  @@index([courseId])
+}
+
+model BillingRecord {
+  id         String   @id @default(cuid())
+  courseId   String
+  amountEur  Float
+  paidAt     DateTime @default(now())
+  validUntil DateTime
+  method     String?
+  invoiceRef String?
+  notes      String?
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  @@index([courseId])
+}
+
+model Employee {
+  id         String   @id @default(cuid())
+  courseId   String
+  code       String?
+  fullName   String
+  hourlyCost Float    @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs WorkLog[]
+  @@index([courseId])
+}
+
+model CourseArea {
+  id        String @id @default(cuid())
+  courseId  String
+  code      String
+  nameIt    String
+  nameEn    String
+  nameFr    String
+  surfaceM2 Float  @default(0)
+  sortOrder Int    @default(0)
+
+  course         Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs       WorkLog[]
+  lookupWorks    LookupWorkArea[]
+  lookupMachines LookupMachineArea[]
+  @@unique([courseId, code])
+}
+
+model WorkType {
+  id        String @id @default(cuid())
+  courseId  String
+  code      String
+  nameIt    String
+  nameEn    String
+  nameFr    String
+  sortOrder Int    @default(0)
+
+  course            Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs          WorkLog[]
+  lookupAreas       LookupWorkArea[]
+  lookupMachines    LookupWorkMachine[]
+  lookupAttachments LookupWorkAttachment[]
+  @@unique([courseId, code])
+}
+
+model Machine {
+  id           String   @id @default(cuid())
+  courseId     String
+  name         String
+  initialHours Float    @default(0)
+  hourlyCost   Float    @default(0)
+  fuelType     FuelType @default(GASOLIO)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  course          Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs        WorkLog[]
+  maintenanceLogs MaintenanceLog[]
+  lookupAreas     LookupMachineArea[]
+  lookupWorks     LookupWorkMachine[]
+  @@unique([courseId, name])
+}
+
+model Attachment {
+  id         String  @id @default(cuid())
+  courseId   String
+  name       String
+  hourlyCost Float   @default(0)
+  isActive   Boolean @default(true)
+
+  course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs    WorkLog[]
+  lookupWorks LookupWorkAttachment[]
+  @@unique([courseId, name])
+}
+
+model FuelPrice {
+  id        String   @id @default(cuid())
+  courseId  String
+  fuelType  FuelType
+  pricePerL Float
+  updatedAt DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  @@unique([courseId, fuelType])
+}
+
+model Product {
+  id           String   @id @default(cuid())
+  courseId     String
+  name         String
+  unit         String   @default("kg")
+  initialStock Float    @default(0)
+  currentStock Float    @default(0)
+  minThreshold Float    @default(0)
+  unitPrice    Float    @default(0)
+  updatedAt    DateTime @updatedAt
+
+  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs WorkLog[]
+  @@unique([courseId, name])
+}
+
+model LookupWorkArea {
+  id         String     @id @default(cuid())
+  courseId   String
+  workTypeId String
+  areaId     String
+  course     Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workType   WorkType   @relation(fields: [workTypeId], references: [id], onDelete: Cascade)
+  area       CourseArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  @@unique([courseId, workTypeId, areaId])
+}
+
+model LookupMachineArea {
+  id        String     @id @default(cuid())
+  courseId  String
+  machineId String
+  areaId    String
+  course    Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  machine   Machine    @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  area      CourseArea @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  @@unique([courseId, machineId, areaId])
+}
+
+model LookupWorkMachine {
+  id         String   @id @default(cuid())
+  courseId   String
+  workTypeId String
+  machineId  String
+  course     Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workType   WorkType @relation(fields: [workTypeId], references: [id], onDelete: Cascade)
+  machine    Machine  @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  @@unique([courseId, workTypeId, machineId])
+}
+
+model LookupWorkAttachment {
+  id           String     @id @default(cuid())
+  courseId     String
+  workTypeId   String
+  attachmentId String
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workType     WorkType   @relation(fields: [workTypeId], references: [id], onDelete: Cascade)
+  attachment   Attachment @relation(fields: [attachmentId], references: [id], onDelete: Cascade)
+  @@unique([courseId, workTypeId, attachmentId])
+}
+
+model WorkLog {
+  id              String   @id @default(cuid())
+  courseId        String
+  progressiveNo   Int
+  performedAt     DateTime @default(now())
+
+  employeeId      String
+  areaId          String
+  workTypeId      String
+  machineId       String?
+  attachmentId    String?
+  productId       String?
+
+  hoursWorked     Float    @default(0)
+  fuelType        FuelType @default(NESSUNO)
+  fuelLiters      Float    @default(0)
+  productQty      Float    @default(0)
+  notes           String?
+
+  laborCostEur    Float    @default(0)
+  machineCostEur  Float    @default(0)
+  fuelCostEur     Float    @default(0)
+  productCostEur  Float    @default(0)
+  totalCostEur    Float    @default(0)
+
+  createdByUserId String
+  validatedById   String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  course        Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  employee      Employee    @relation(fields: [employeeId], references: [id])
+  area          CourseArea  @relation(fields: [areaId], references: [id])
+  workType      WorkType    @relation(fields: [workTypeId], references: [id])
+  machine       Machine?    @relation(fields: [machineId], references: [id])
+  attachment    Attachment? @relation(fields: [attachmentId], references: [id])
+  product       Product?    @relation(fields: [productId], references: [id])
+  createdByUser User        @relation("CreatedByUser", fields: [createdByUserId], references: [id])
+
+  @@index([courseId, performedAt])
+  @@index([courseId, employeeId])
+  @@index([courseId, machineId])
+}
+
+model MaintenanceLog {
+  id          String   @id @default(cuid())
+  courseId    String
+  machineId   String
+  workLogId   String?
+  downtimeHrs Float
+  description String?
+  performedAt DateTime @default(now())
+
+  course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  machine Machine @relation(fields: [machineId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, machineId])
+}
+
+model WeatherDaily {
+  id          String   @id @default(cuid())
+  courseId    String
+  date        DateTime
+  isForecast  Boolean  @default(false)
+  tempMinC    Float
+  tempMaxC    Float
+  rainMm      Float    @default(0)
+  humidityPct Float
+  windMaxKmh  Float
+  et0Mm       Float
+  deficit7dMm Float    @default(0)
+  updatedAt   DateTime @updatedAt
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, date])
+  @@index([courseId, date])
+}
+
+model IrrigationConfig {
+  id                 String @id @default(cuid())
+  courseId           String @unique
+  sprinklerFlowLh    Float  @default(450)
+  systemEfficiency   Float  @default(0.8)
+  deficitThresholdMm Float  @default(1.5)
+  highWindAlertKmh   Float  @default(20)
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+}
+
+model IrrigationPlan {
+  id             String   @id @default(cuid())
+  courseId       String
+  date           DateTime
+  deficitMm      Float
+  shouldIrrigate Boolean
+  greenHours     Float    @default(0)
+  greenLiters    Float    @default(0)
+  teeHours       Float    @default(0)
+  teeLiters      Float    @default(0)
+  fairwayHours   Float    @default(0)
+  fairwayLiters  Float    @default(0)
+  totalLiters    Float    @default(0)
+  alertNote      String?
+
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([courseId, date])
+}

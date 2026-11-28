@@ -1,0 +1,17 @@
+{
+  "name": "course-sentinel",
+  "private": true,
+  "packageManager": "pnpm@9.12.0",
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "test": "turbo run test",
+    "db:generate": "pnpm --filter @course-sentinel/db db:generate",
+    "db:push": "pnpm --filter @course-sentinel/db db:push",
+    "db:seed": "pnpm --filter @course-sentinel/db db:seed"
+  },
+  "devDependencies": {
+    "turbo": "^2.3.0",
+    "typescript": "^5.6.3"
+  }
+}
