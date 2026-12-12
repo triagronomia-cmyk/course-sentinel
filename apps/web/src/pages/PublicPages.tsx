@@ -1,3 +1,4 @@
+import { DollarSpotLanding } from '../components/DollarSpotLanding';
 import { CompanyHomeLanding } from '../components/CompanyHomeLanding';
 import { CourseSentinelLanding } from '../components/CourseSentinelLanding';
 import React, { useState } from 'react';
@@ -103,6 +104,7 @@ export const CompanyHomePage: React.FC<{ onNavigate: (p: string) => void }> = ({
 };
 
 export const ProductDetailPage: React.FC<{ product: 'cs' | 'ds'; onNavigate: (p: string) => void }> = ({ product, onNavigate }) => {
+  if (product === 'ds') return <DollarSpotLanding />;
   const { t } = useTranslation();
   const isCS = product === 'cs';
 
