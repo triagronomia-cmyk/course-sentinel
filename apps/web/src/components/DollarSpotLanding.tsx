@@ -27,7 +27,7 @@ export const DollarSpotLanding: React.FC = () => {
           </p>
           <div className="flex flex-wrap justify-center gap-4 pt-2">
             <a
-              href="https://triagronomia.com"
+              href="https://dollarspot.https://triagronomia.com"
               target="_blank"
               rel="noreferrer"
               className="px-8 py-4 rounded-full bg-white text-[#0B0F19] font-bold text-base hover:bg-[#B8964A] transition shadow-lg inline-flex items-center gap-2"
