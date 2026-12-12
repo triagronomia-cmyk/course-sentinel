@@ -8,7 +8,8 @@
     "test": "turbo run test",
     "db:generate": "pnpm --filter @course-sentinel/db db:generate",
     "db:push": "pnpm --filter @course-sentinel/db db:push",
-    "db:seed": "pnpm --filter @course-sentinel/db db:seed"
+    "db:seed": "pnpm --filter @course-sentinel/db db:seed",
+    "start": "pnpm db:push && pnpm db:seed && pnpm --filter @course-sentinel/api start"
   },
   "devDependencies": {
     "turbo": "^2.3.0",
