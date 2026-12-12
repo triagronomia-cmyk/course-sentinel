@@ -196,7 +196,7 @@ export function App() {
         )}
       </div>
       </main>
-      {!user && <Footer onNavigate={setPage} isLoggedIn={false} />}
+      {!user && page !== "login" && <Footer onNavigate={setPage} isLoggedIn={false} />}
     </div>
   );
 }

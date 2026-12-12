@@ -313,6 +313,20 @@ export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredRe
       style={{ background: "linear-gradient(135deg, #0F172A 0%, #064E3B 65%, #14532D 100%)" }}
     >
       <div className="w-full max-w-md p-8 sm:p-9 space-y-6 bg-white rounded-3xl shadow-2xl border border-amber-500/20">
+        <div className="flex justify-end gap-1">
+          {["it", "en", "fr"].map((lng) => (
+            <button key={lng} type="button" onClick={() => (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
+              {lng}
+            </button>
+          ))}
+        </div>
+        <div className="flex justify-end gap-1">
+          {["it", "en", "fr"].map((lng) => (
+            <button key={lng} type="button" onClick={() => t && (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
+              {lng}
+            </button>
+          ))}
+        </div>
         {expiredReason && (
           <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-2.5 text-xs">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
