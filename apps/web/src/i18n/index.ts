@@ -17,7 +17,7 @@ const resources = {
         title: 'Dalla ricerca sul campo al controllo totale del circolo.',
         subtitle:
           'Triagronomia unisce agronomia applicata, modellistica predittiva e controllo di gestione in una suite software progettata per i migliori golf club europei.',
-        ctaCourse: 'Esplora Course-Sentinel',
+        ctaCourse: 'Esplora Course Sentinel',
         ctaDollar: 'Scopri DollarSpot Sentinel',
       },
       philosophy: {
@@ -44,7 +44,7 @@ const resources = {
       },
       app: {
         fieldEntry: 'Registro Campo',
-        dashboard: 'Control Room',
+        dashboard: 'Cruscotto & Costi',
         weather: 'Meteo & Irrigazione',
         fleet: 'Flotta & Magazzino',
         adminPanel: 'Console Licenze & Campi',
@@ -72,7 +72,7 @@ const resources = {
         title: 'From field science to complete club control.',
         subtitle:
           'Triagronomia combines applied agronomy, predictive modeling, and management control in a SaaS suite built for leading European golf clubs.',
-        ctaCourse: 'Explore Course-Sentinel',
+        ctaCourse: 'Explore Course Sentinel',
         ctaDollar: 'Discover DollarSpot Sentinel',
       },
       philosophy: {
@@ -99,7 +99,7 @@ const resources = {
       },
       app: {
         fieldEntry: 'Field Log',
-        dashboard: 'Control Room',
+        dashboard: 'Cruscotto & Costi',
         weather: 'Weather & Irrigation',
         fleet: 'Fleet & Warehouse',
         adminPanel: 'Licenses & Courses Console',
@@ -127,7 +127,7 @@ const resources = {
         title: 'De la science du terrain au contrôle total du club.',
         subtitle:
           'Triagronomia réunit agronomie appliquée, modélisation prédictive et contrôle de gestion dans une suite conçue pour les golfs européens.',
-        ctaCourse: 'Découvrir Course-Sentinel',
+        ctaCourse: 'Découvrir Course Sentinel',
         ctaDollar: 'Découvrir DollarSpot Sentinel',
       },
       philosophy: {

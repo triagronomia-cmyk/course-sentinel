@@ -9,7 +9,7 @@ export async function syncCourseWeather(courseId: string) {
   if (!course) return;
 
   const url =
-    `https://open-meteo.com{course.latitude}&longitude=${course.longitude}` +
+    `https://api.open-meteo.com/v1/forecast?latitude=${course.latitude}&longitude=${course.longitude}` +
     `&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,wind_speed_10m_max,et0_fao_evapotranspiration,relative_humidity_2m_mean` +
     `&past_days=7&forecast_days=5&timezone=${encodeURIComponent(course.timezone)}`;
 

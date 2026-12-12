@@ -169,7 +169,10 @@ model Machine {
   name         String
   initialHours Float    @default(0)
   hourlyCost   Float    @default(0)
-  fuelType     FuelType @default(GASOLIO)
+  fuelType           FuelType @default(GASOLIO)
+  status             String   @default("OPERATIONAL")
+  serviceIntervalHrs Float    @default(250)
+  lastServiceHours   Float    @default(0)
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
 
@@ -314,7 +317,9 @@ model MaintenanceLog {
   courseId    String
   machineId   String
   workLogId   String?
-  downtimeHrs Float
+  downtimeHrs  Float
+  category     String   @default("GUASTO")
+  partsCostEur Float    @default(0)
   description String?
   performedAt DateTime @default(now())
 

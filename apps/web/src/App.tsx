@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Navbar } from './components/Navbar';
+import { Footer } from './components/Footer';
 import { CompanyHomePage, ProductDetailPage, LoginPage } from './pages/PublicPages';
 import { FieldEntryPage } from './pages/FieldEntryPage';
 import { ControlRoomPage } from './pages/ControlRoomPage';
@@ -22,6 +23,8 @@ export function App() {
   const [logs, setLogs] = useState<any[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [weatherData, setWeatherData] = useState<any>(null);
+
+  useEffect(() => { window.scrollTo(0, 0); }, [page]);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
@@ -125,6 +128,10 @@ export function App() {
       />
 
       <main className="flex-1">
+        <div className="fixed inset-0 pointer-events-none flex items-center justify-center z-0 overflow-hidden">
+            <img src="/elmo.png" alt="" aria-hidden="true" className="w-[520px] sm:w-[720px] lg:w-[840px] max-w-none h-auto object-contain opacity-[0.15] dark:opacity-[0.04] dark:invert select-none" />
+          </div>
+        <div>
         {!user && page === 'home' && <CompanyHomePage onNavigate={setPage} />}
         {!user && page === 'product-cs' && <ProductDetailPage product="cs" onNavigate={setPage} />}
         {!user && page === 'product-ds' && <ProductDetailPage product="ds" onNavigate={setPage} />}
@@ -148,7 +155,7 @@ export function App() {
                 <button
                   onClick={() => setTab('control')}
                   className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                    tab === 'control' ? 'bg-[#11550b] text-white' : 'opacity-70 hover:opacity-100'
+                    tab === 'control' ? 'bg-[#0A4A2C] text-white' : 'opacity-70 hover:opacity-100'
                   }`}
                 >
                   {t('app.dashboard')}
@@ -156,7 +163,7 @@ export function App() {
                 <button
                   onClick={() => setTab('field')}
                   className={`px-4 py-2 rounded-lg text-sm font-bold ${
-                    tab === 'field' ? 'bg-[#11550b] text-white' : 'opacity-70 hover:opacity-100'
+                    tab === 'field' ? 'bg-[#0A4A2C] text-white' : 'opacity-70 hover:opacity-100'
                   }`}
                 >
                   {t('app.fieldEntry')}
@@ -167,6 +174,8 @@ export function App() {
             {tab === 'field' ? (
               <FieldEntryPage
                 courseId={activeCourseId}
+                courseName={currentMembership?.course?.name}
+                userName={user?.fullName}
                 previewRole={previewRole}
                 bootstrap={bootstrap}
                 logs={logs}
@@ -185,7 +194,9 @@ export function App() {
             )}
           </div>
         )}
+      </div>
       </main>
+      {!user && <Footer onNavigate={setPage} isLoggedIn={false} />}
     </div>
   );
 }

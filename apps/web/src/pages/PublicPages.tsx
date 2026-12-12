@@ -1,87 +1,99 @@
+import { CompanyHomeLanding } from '../components/CompanyHomeLanding';
+import { CourseSentinelLanding } from '../components/CourseSentinelLanding';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sprout, ShieldCheck, BarChart3, Droplets, ArrowRight, Lock, AlertTriangle } from 'lucide-react';
+import {
+  Sprout, ShieldCheck, BarChart3, Droplets, ArrowRight, Lock, AlertTriangle,
+  ExternalLink, Wrench, ClipboardCheck, Fuel, FileSpreadsheet, Activity
+} from 'lucide-react';
 import { apiFetch } from '../lib/api';
 
 export const CompanyHomePage: React.FC<{ onNavigate: (p: string) => void }> = ({ onNavigate }) => {
+  return <CompanyHomeLanding onNavigate={onNavigate} />;
   const { t } = useTranslation();
-
   return (
-    <div className="space-y-16 pb-20">
-      <section className="bg-[#0b0f0d] text-white border-b border-[#b09e3e]/30">
-        <div className="max-w-6xl mx-auto px-4 py-20 space-y-6">
-          <span className="inline-block px-3 py-1 text-xs tracking-widest font-semibold rounded-full bg-[#11550b] text-white border border-[#b09e3e]/50">
-            {t('hero.badge')}
-          </span>
-          <h1 className="font-serif text-4xl md:text-6xl font-bold leading-tight max-w-4xl">
-            {t('hero.title')}
-          </h1>
-          <p className="text-lg text-white/75 max-w-2xl leading-relaxed">{t('hero.subtitle')}</p>
-          <div className="flex flex-wrap gap-4 pt-2">
-            <button onClick={() => onNavigate('product-cs')} className="btn-tria text-base px-6 py-3">
-              {t('hero.ctaCourse')} <ArrowRight className="w-4 h-4" />
-            </button>
-            <button onClick={() => onNavigate('product-ds')} className="btn-gold text-base px-6 py-3">
-              {t('hero.ctaDollar')}
-            </button>
+    <div className="space-y-20 pb-24">
+      <section className="relative overflow-hidden bg-[#0B0F19] text-white border-b border-[#B8964A]/30">
+        <img
+          src="/hero-green.jpg"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0B0F19] via-[#0B0F19]/85 to-[#0A4A2C]/50" />
+        <div className="relative max-w-6xl mx-auto px-6 py-24 grid md:grid-cols-12 gap-8 items-center">
+          <div className="md:col-span-8 space-y-6">
+            <span className="inline-block px-3.5 py-1 text-xs tracking-[0.2em] uppercase font-bold rounded-full bg-[#0A4A2C] text-[#D4B46A] border border-[#B8964A]/40">
+              {t('hero.badge')}
+            </span>
+            <h1 className="font-serif text-4xl md:text-6xl font-bold leading-tight">{t('hero.title')}</h1>
+            <p className="text-lg text-slate-300 max-w-2xl leading-relaxed">{t('hero.subtitle')}</p>
+            <div className="flex flex-wrap gap-4 pt-2">
+              <button onClick={() => onNavigate('product-cs')} className="btn-gold text-base px-7 py-3.5 rounded-full">
+                {t('hero.ctaCourse')}
+              </button>
+              <button onClick={() => onNavigate('product-ds')} className="px-7 py-3.5 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 font-semibold transition">
+                {t('hero.ctaDollar')}
+              </button>
+            </div>
+          </div>
+          <div className="md:col-span-4 flex justify-center">
+            <div className="p-8 rounded-3xl bg-[#0B0F19]/70 border border-[#B8964A]/40 backdrop-blur-md text-center space-y-3">
+              <img src="/logo-simbolo.png" alt="Triagronomia" className="w-24 h-24 mx-auto object-contain" />
+              <div className="font-serif text-lg font-bold text-[#D4B46A] tracking-wider">TRIAGRONOMIA</div>
+              <div className="text-[11px] uppercase tracking-[0.18em] text-slate-400">Turf Science &amp; Intelligence</div>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 space-y-8">
-        <div className="border-l-4 border-[#11550b] pl-4">
-          <p className="text-xs uppercase tracking-widest text-[#b09e3e] font-semibold">TRIAGRONOMIA</p>
+      <section className="max-w-6xl mx-auto px-6 space-y-8">
+        <div className="border-l-4 border-[#0A4A2C] pl-4">
+          <p className="text-xs uppercase tracking-[0.2em] text-[#B8964A] font-bold">TRIAGRONOMIA</p>
           <h2 className="font-serif text-3xl font-bold">{t('philosophy.title')}</h2>
         </div>
-
         <div className="grid md:grid-cols-3 gap-6">
-          <div className="card-editorial p-6 space-y-3">
-            <Sprout className="w-8 h-8 text-[#11550b]" />
+          <div className="card-editorial p-7 space-y-3">
+            <Sprout className="w-8 h-8 text-[#0A4A2C] dark:text-[#D4B46A]" />
             <h3 className="font-serif text-xl font-bold">{t('philosophy.p1Title')}</h3>
             <p className="text-sm opacity-80 leading-relaxed">{t('philosophy.p1Desc')}</p>
           </div>
-          <div className="card-editorial p-6 space-y-3">
-            <BarChart3 className="w-8 h-8 text-[#b09e3e]" />
+          <div className="card-editorial p-7 space-y-3">
+            <BarChart3 className="w-8 h-8 text-[#B8964A]" />
             <h3 className="font-serif text-xl font-bold">{t('philosophy.p2Title')}</h3>
             <p className="text-sm opacity-80 leading-relaxed">{t('philosophy.p2Desc')}</p>
           </div>
-          <div className="card-editorial p-6 space-y-3">
-            <ShieldCheck className="w-8 h-8 text-[#11550b]" />
+          <div className="card-editorial p-7 space-y-3">
+            <ShieldCheck className="w-8 h-8 text-[#0A4A2C] dark:text-[#D4B46A]" />
             <h3 className="font-serif text-xl font-bold">{t('philosophy.p3Title')}</h3>
             <p className="text-sm opacity-80 leading-relaxed">{t('philosophy.p3Desc')}</p>
           </div>
         </div>
       </section>
 
-      <section className="max-w-6xl mx-auto px-4 space-y-6">
+      <section className="max-w-6xl mx-auto px-6 space-y-6">
         <h2 className="font-serif text-3xl font-bold">{t('nav.products')}</h2>
-        <div className="grid md:grid-cols-2 gap-6">
-          <div className="card-editorial p-8 border-t-4 border-t-[#11550b] flex flex-col justify-between space-y-6">
+        <div className="grid md:grid-cols-2 gap-8">
+          <div className="card-editorial p-8 border-t-4 border-t-[#0A4A2C] flex flex-col justify-between space-y-6">
             <div className="space-y-3">
-              <span className="text-xs font-bold tracking-widest text-[#11550b] uppercase">TURF & CLUB ERP</span>
-              <h3 className="font-serif text-2xl font-bold">Course-Sentinel</h3>
-              <p className="text-sm opacity-80">{t('products.csDesc')}</p>
+              <span className="text-xs font-bold tracking-widest text-[#0A4A2C] dark:text-[#D4B46A] uppercase">TURF &amp; CLUB ERP</span>
+              <h3 className="font-serif text-2xl font-bold">Course Sentinel</h3>
+              <p className="text-sm opacity-80 leading-relaxed">{t('products.csDesc')}</p>
             </div>
-            <div className="flex gap-3">
-              <button onClick={() => onNavigate('product-cs')} className="btn-tria text-sm">
-                {t('hero.ctaCourse')}
-              </button>
-              <button onClick={() => onNavigate('login')} className="px-4 py-2 rounded-lg border border-current/20 text-sm">
-                {t('products.accessBtn')}
-              </button>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={() => onNavigate('product-cs')} className="btn-tria text-sm">{t('hero.ctaCourse')}</button>
+              
             </div>
           </div>
 
-          <div className="card-editorial p-8 border-t-4 border-t-[#b09e3e] flex flex-col justify-between space-y-6">
+          <div className="card-editorial p-8 border-t-4 border-t-[#B8964A] flex flex-col justify-between space-y-6">
             <div className="space-y-3">
-              <span className="text-xs font-bold tracking-widest text-[#b09e3e] uppercase">DISEASE PREDICTION</span>
+              <span className="text-xs font-bold tracking-widest text-[#B8964A] uppercase">DISEASE PREDICTION</span>
               <h3 className="font-serif text-2xl font-bold">DollarSpot Sentinel</h3>
-              <p className="text-sm opacity-80">{t('products.dsDesc')}</p>
+              <p className="text-sm opacity-80 leading-relaxed">{t('products.dsDesc')}</p>
             </div>
-            <div className="flex gap-3">
-              <button onClick={() => onNavigate('product-ds')} className="btn-gold text-sm">
-                {t('hero.ctaDollar')}
-              </button>
+            <div className="flex flex-wrap justify-center gap-3">
+              <button onClick={() => onNavigate('product-ds')} className="btn-gold text-sm">{t('hero.ctaDollar')}</button>
+              
             </div>
           </div>
         </div>
@@ -90,60 +102,188 @@ export const CompanyHomePage: React.FC<{ onNavigate: (p: string) => void }> = ({
   );
 };
 
-export const ProductDetailPage: React.FC<{ product: 'cs' | 'ds'; onNavigate: (p: string) => void }> = ({
-  product,
-  onNavigate,
-}) => {
+export const ProductDetailPage: React.FC<{ product: 'cs' | 'ds'; onNavigate: (p: string) => void }> = ({ product, onNavigate }) => {
   const { t } = useTranslation();
   const isCS = product === 'cs';
 
-  return (
-    <div className="max-w-5xl mx-auto px-4 py-14 space-y-10">
-      <div className="card-editorial p-8 md:p-12 border-t-4 border-t-[#11550b] space-y-6">
-        <span className="text-xs font-bold tracking-widest uppercase text-[#b09e3e]">TRIAGRONOMIA SUITE</span>
-        <h1 className="font-serif text-4xl font-bold">
-          {isCS ? 'Course-Sentinel' : 'DollarSpot Sentinel'}
-        </h1>
-        <p className="text-base opacity-85 max-w-3xl leading-relaxed">
-          {isCS ? t('products.csDesc') : t('products.dsDesc')}
-        </p>
-
-        {isCS ? (
-          <div className="grid md:grid-cols-3 gap-4 pt-4">
-            <div className="p-4 rounded-lg bg-[#f6f5f0] dark:bg-white/5 border border-current/10">
-              <div className="font-bold text-sm text-[#11550b] mb-1">1. Operations & Field</div>
-              <p className="text-xs opacity-80">Registro touch Greenkeeper, matrici lookup anti-errore, flotta macchinari e officina.</p>
-            </div>
-            <div className="p-4 rounded-lg bg-[#f6f5f0] dark:bg-white/5 border border-current/10">
-              <div className="font-bold text-sm text-[#11550b] mb-1">2. Meteo & Irrigation Pro</div>
-              <p className="text-xs opacity-80">ET0 reale, deficit mobile 7 giorni, calcolo ore/litri Green-Tee-Fairway e alert vento.</p>
-            </div>
-            <div className="p-4 rounded-lg bg-[#f6f5f0] dark:bg-white/5 border border-current/10">
-              <div className="font-bold text-sm text-[#b09e3e] mb-1">3. Financial Control</div>
-              <p className="text-xs opacity-80">Control Room Direzione con costi orari, carburanti, magazzino ed export PDF.</p>
+  if (isCS) return <CourseSentinelLanding onNavigate={onNavigate} />; if (false) {
+    return (
+      <div className="pb-20">
+        <section className="relative overflow-hidden bg-[#0B0F19]/80 text-white py-24 px-6 border-b border-[#B8964A]/30">
+          <img
+            src="/hero-green.jpg"
+            alt=""
+            className="absolute inset-0 w-full h-full object-cover opacity-35"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19]/75 via-[#0B0F19]/50 to-transparent" />
+          <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
+            <span className="inline-block px-3.5 py-1 text-xs tracking-[0.2em] uppercase font-bold rounded-full bg-[#0A4A2C] text-[#D4B46A] border border-[#B8964A]/40">
+              TRIAGRONOMIA • TURF &amp; CLUB ERP
+            </span>
+            <h1 className="font-serif text-4xl md:text-6xl font-bold leading-tight">
+              Il tuo campo non si gestisce a intuito.<br />
+              <span className="text-[#B8964A] italic">Si governa con i dati.</span>
+            </h1>
+            <p className="text-lg text-slate-300 font-light max-w-2xl mx-auto leading-relaxed">
+              Course Sentinel trasforma ogni ora di lavoro, ogni litro di carburante e ogni millimetro d&apos;acqua in controllo economico e operativo per Superintendent e Direzione.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4 pt-3">
+              <button onClick={() => onNavigate('login')} className="px-8 py-4 rounded-full bg-[#0A4A2C] hover:bg-[#136B42] text-white font-bold shadow-lg transition flex items-center gap-2">
+                {t('products.accessBtn')} <ArrowRight className="w-4 h-4" />
+              </button>
+              <button onClick={() => onNavigate('home')} className="px-7 py-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 font-semibold transition">
+                ← Suite Triagronomia
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="p-4 rounded-lg bg-[#f6f5f0] dark:bg-white/5 border border-current/10 flex items-center gap-3">
-            <Droplets className="w-6 h-6 text-[#b09e3e]" />
-            <p className="text-sm">Modello Smith-Kerns & indici microclimatici integrati nell'ecosistema Triagronomia.</p>
-          </div>
-        )}
+        </section>
 
-        <div className="pt-4">
-          <button onClick={() => onNavigate('login')} className="btn-tria px-6 py-3">
-            {t('products.accessBtn')} <ArrowRight className="w-4 h-4" />
-          </button>
-        </div>
+        <section className="max-w-6xl mx-auto px-6 py-20 space-y-14">
+          <div className="text-center space-y-3">
+            <p className="text-xs uppercase tracking-[0.22em] text-[#B8964A] font-bold">CONTROLLO TOTALE</p>
+            <h2 className="font-serif text-3xl md:text-5xl font-bold">
+              Non è un semplice foglio ore.<br />È la sala regia del circolo.
+            </h2>
+          </div>
+
+          <div className="grid md:grid-cols-3 gap-8">
+            <div className="card-editorial p-7 space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0A4A2C]/10 dark:bg-[#0A4A2C]/40 flex items-center justify-center">
+                <ClipboardCheck className="w-6 h-6 text-[#0A4A2C] dark:text-[#D4B46A]" />
+              </div>
+              <h3 className="text-xl font-bold">Registro Campo &amp; Walkie-Talkie</h3>
+              <p className="text-sm opacity-80 leading-relaxed">
+                I greenkeeper registrano i lavori in 10 secondi dal telefono, anche a voce. Le matrici di compatibilità impediscono di associare macchine o prodotti sbagliati alle aree del campo.
+              </p>
+            </div>
+
+            <div className="card-editorial p-7 space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#B8964A]/15 flex items-center justify-center">
+                <Wrench className="w-6 h-6 text-[#B8964A]" />
+              </div>
+              <h3 className="text-xl font-bold">Parco Macchine &amp; Officina</h3>
+              <p className="text-sm opacity-80 leading-relaxed">
+                Conteggio automatico delle ore macchina, avvisi scadenza tagliandi, registro guasti, fermi tecnici e tracciamento puntuale dei consumi di gasolio, benzina ed elettrico.
+              </p>
+            </div>
+
+            <div className="card-editorial p-7 space-y-4">
+              <div className="w-12 h-12 rounded-xl bg-[#0A4A2C]/10 dark:bg-[#0A4A2C]/40 flex items-center justify-center">
+                <Droplets className="w-6 h-6 text-[#0A4A2C] dark:text-[#D4B46A]" />
+              </div>
+              <h3 className="text-xl font-bold">Irrigazione Scientifica ET0</h3>
+              <p className="text-sm opacity-80 leading-relaxed">
+                Calcolo giornaliero dell&apos;evapotraspirazione e del deficit idrico a 7 giorni sulle coordinate del circolo, con tempi e litri consigliati per Green, Tee e Fairway e alert vento.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <section className="bg-[#0B0F19] text-white py-20 px-6 border-y border-[#B8964A]/25">
+          <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-10 items-center">
+            <div className="space-y-5">
+              <span className="text-xs font-bold tracking-[0.2em] uppercase text-[#B8964A]">PER DIREZIONE &amp; SUPERINTENDENT</span>
+              <h2 className="font-serif text-3xl md:text-4xl font-bold leading-tight">
+                Sai esattamente quanto costa ogni singola buca o area.
+              </h2>
+              <p className="text-slate-300 text-sm md:text-base leading-relaxed">
+                Manodopera, ammortamento orario dei mezzi, carburante e scarico automatico del magazzino prodotti confluiscono in tempo reale nella Control Room, pronti per l&apos;export PDF mensile.
+              </p>
+              <button onClick={() => onNavigate('login')} className="btn-gold px-7 py-3.5 rounded-full">
+                Entra nella Control Room <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1">
+                <Fuel className="w-5 h-5 text-[#B8964A] mb-2" />
+                <div className="font-bold text-lg">Costi Reali</div>
+                <p className="text-xs text-slate-400">Manodopera, mezzi, carburante e prodotti calcolati al centesimo.</p>
+              </div>
+              <div className="p-5 rounded-2xl bg-white/[0.04] border border-white/10 space-y-1">
+                <FileSpreadsheet className="w-5 h-5 text-[#D4B46A] mb-2" />
+                <div className="font-bold text-lg">Report PDF</div>
+                <p className="text-xs text-slate-400">Rendiconti periodici e schede manutenzione pronte per il CdA.</p>
+              </div>
+            </div>
+          </div>
+        </section>
       </div>
+    );
+  }
+
+  return (
+    <div className="pb-20">
+      <section className="relative overflow-hidden bg-[#0B0F19]/80 text-white py-24 px-6 border-b border-[#B8964A]/30">
+        <img
+          src="/hero-green.jpg"
+          alt=""
+          className="absolute inset-0 w-full h-full object-cover opacity-35"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#0B0F19]/75 via-[#0B0F19]/50 to-transparent" />
+        <div className="relative z-10 max-w-4xl mx-auto text-center space-y-6">
+          <span className="inline-block px-3.5 py-1 text-xs tracking-[0.2em] uppercase font-bold rounded-full bg-[#0A4A2C] text-[#D4B46A] border border-[#B8964A]/40">
+            TRIAGRONOMIA • DISEASE PREDICTION
+          </span>
+          <h1 className="font-serif text-4xl md:text-6xl font-bold leading-tight">
+            Il dollar spot non si cura.<br />
+            <span className="text-[#B8964A] italic">Si anticipa.</span>
+          </h1>
+          <p className="text-lg text-slate-300 font-light max-w-2xl mx-auto leading-relaxed">
+            DollarSpot Sentinel è il sistema predittivo che protegge il tuo tappeto erboso, con 48 ore di anticipo rispetto ai sintomi. Sviluppato per i professionisti che non possono permettersi errori.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4 pt-3">
+            
+            <button onClick={() => onNavigate('home')} className="px-7 py-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 font-semibold transition">
+              ← Suite Triagronomia
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="max-w-6xl mx-auto px-6 py-20 space-y-14">
+        <div className="text-center space-y-3">
+          <h2 className="font-serif text-3xl md:text-5xl font-bold">
+            Non è un esperimento.<br />È un vantaggio competitivo.
+          </h2>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8">
+          <div className="card-editorial p-7 space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-[#0A4A2C]/10 dark:bg-[#0A4A2C]/40 flex items-center justify-center">
+              <Activity className="w-6 h-6 text-[#0A4A2C] dark:text-[#D4B46A]" />
+            </div>
+            <h3 className="text-xl font-bold">Si calibra sul tuo campo.</h3>
+            <p className="text-sm opacity-80 leading-relaxed">
+              Ogni macchia che segnali nel giro mattutino diventa un dato. Il sistema impara le specificità del tuo green. Più lo usi, più diventa preciso.
+            </p>
+          </div>
+
+          <div className="card-editorial p-7 space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-[#B8964A]/15 flex items-center justify-center">
+              <Droplets className="w-6 h-6 text-[#B8964A]" />
+            </div>
+            <h3 className="text-xl font-bold">Il meteo è iper-locale.</h3>
+            <p className="text-sm opacity-80 leading-relaxed">
+              Le previsioni regionali non servono. Sentinel elabora i dati meteo esatti della tua latitudine e longitudine. Il microclima del tuo green non ha segreti.
+            </p>
+          </div>
+
+          <div className="card-editorial p-7 space-y-4">
+            <div className="w-12 h-12 rounded-xl bg-[#0A4A2C]/10 dark:bg-[#0A4A2C]/40 flex items-center justify-center">
+              <ShieldCheck className="w-6 h-6 text-[#0A4A2C] dark:text-[#D4B46A]" />
+            </div>
+            <h3 className="text-xl font-bold">Registro a norma di legge.</h3>
+            <p className="text-sm opacity-80 leading-relaxed">
+              Il D.Lgs. 150/2012 richiede il registro trattamenti. Sentinel lo genera in PDF, già compilato, con lo storico del semaforo accanto.
+            </p>
+          </div>
+        </div>
+      </section>
     </div>
   );
 };
 
-export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredReason?: boolean }> = ({
-  onSuccess,
-  expiredReason,
-}) => {
+export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredReason?: boolean }> = ({ onSuccess, expiredReason }) => {
   const { t } = useTranslation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -155,10 +295,7 @@ export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredRe
     setError('');
     setLoading(true);
     try {
-      const data = await apiFetch('/api/auth/login', {
-        method: 'POST',
-        body: JSON.stringify({ email, password }),
-      });
+      const data = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
       localStorage.setItem('cs_token', data.token);
       onSuccess(data.token);
     } catch (err: any) {
@@ -171,47 +308,34 @@ export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredRe
   return (
     <div className="max-w-md mx-auto px-4 py-16">
       {expiredReason && (
-        <div className="mb-6 p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 flex gap-3">
+        <div className="mb-6 p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 flex items-start gap-3 text-sm">
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-bold text-sm">{t('app.licenseExpiredTitle')}</div>
-            <p className="text-xs mt-1">{t('app.licenseExpiredMsg')}</p>
-          </div>
+          <span>{t('license.expiredBanner')}</span>
         </div>
       )}
-
-      <form onSubmit={handleSubmit} className="card-editorial p-8 space-y-5">
-        <div className="flex items-center gap-2 text-[#11550b]">
-          <Lock className="w-5 h-5" />
-          <h1 className="font-serif text-2xl font-bold">{t('nav.login')}</h1>
+      <form onSubmit={handleSubmit} className="card-editorial p-8 space-y-6 border-t-4 border-t-[#0A4A2C]">
+        <div className="flex items-center gap-3.5">
+          <div className="w-11 h-11 rounded-2xl bg-[#0B0F19] border border-[#B8964A]/40 flex items-center justify-center p-2">
+            <img src="/logo-simbolo.png" alt="Triagronomia" className="w-full h-full object-contain" />
+          </div>
+          <div>
+            <div className="text-[11px] font-bold tracking-[0.18em] text-[#B8964A] uppercase">TRIAGRONOMIA</div>
+            <h1 className="font-serif text-2xl font-bold">Course Sentinel</h1>
+          </div>
         </div>
-
-        {error && <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-600 text-xs">{error}</div>}
-
-        <div className="space-y-1">
-          <label className="text-xs font-semibold uppercase opacity-75">Email</label>
-          <input
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-lg bg-transparent border border-current/20"
-          />
+        {error && <div className="p-3 rounded-xl bg-red-500/15 text-red-600 dark:text-red-300 text-xs">{error}</div>}
+        <div className="space-y-4">
+          <div>
+            <label className="block text-xs font-semibold mb-1">Email</label>
+            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/15 text-sm" placeholder="nome@golfclub.it" />
+          </div>
+          <div>
+            <label className="block text-xs font-semibold mb-1">Password</label>
+            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/15 text-sm" />
+          </div>
         </div>
-
-        <div className="space-y-1">
-          <label className="text-xs font-semibold uppercase opacity-75">Password</label>
-          <input
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full px-3 py-2.5 rounded-lg bg-transparent border border-current/20"
-          />
-        </div>
-
-        <button type="submit" disabled={loading} className="btn-tria w-full py-3">
-          {loading ? '...' : t('nav.login')}
+        <button type="submit" disabled={loading} className="btn-tria w-full py-3 rounded-xl">
+          <Lock className="w-4 h-4" />{loading ? '...' : t('nav.login')}
         </button>
       </form>
     </div>

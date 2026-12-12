@@ -1,24 +1,18 @@
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
-import { prisma, LicenseStatus, Role } from '@course-sentinel/db';
+import { prisma, LicenseStatus, Role, FuelType } from '@course-sentinel/db';
 import { AuthedRequest, requireAuth } from '../middleware/auth';
 
 export const adminRouter = Router();
-
 adminRouter.use(requireAuth, (req: AuthedRequest, res, next) => {
-  if (req.user?.globalRole !== 'ADMIN') {
-    return res.status(403).json({ ok: false, error: 'ADMIN_ONLY' });
-  }
+  if (req.user?.globalRole !== 'ADMIN') return res.status(403).json({ ok: false, error: 'ADMIN_ONLY' });
   next();
 });
 
 adminRouter.get('/courses', async (_req, res) => {
   const courses = await prisma.course.findMany({
     orderBy: { name: 'asc' },
-    include: {
-      billingRecords: { orderBy: { paidAt: 'desc' }, take: 5 },
-      _count: { select: { workLogs: true, memberships: true } },
-    },
+    include: { billingRecords: { orderBy: { paidAt: 'desc' }, take: 5 }, _count: { select: { workLogs: true, memberships: true, areas: true, machines: true } } },
   });
   res.json({ ok: true, courses });
 });
@@ -27,15 +21,9 @@ adminRouter.post('/courses', async (req, res) => {
   const { name, slug, country, timezone, latitude, longitude, planName, licenseExpiresAt, modules } = req.body;
   const course = await prisma.course.create({
     data: {
-      name,
-      slug,
-      country: country || 'IT',
-      timezone: timezone || 'Europe/Rome',
-      latitude: Number(latitude),
-      longitude: Number(longitude),
-      planName: planName || 'PRO',
-      licenseStatus: 'ACTIVE',
-      licenseExpiresAt: new Date(licenseExpiresAt),
+      name, slug, country: country || 'IT', timezone: timezone || 'Europe/Rome',
+      latitude: Number(latitude), longitude: Number(longitude), planName: planName || 'PRO',
+      licenseStatus: 'ACTIVE', licenseExpiresAt: new Date(licenseExpiresAt),
       billingNotes: Array.isArray(modules) ? modules.join(',') : 'OPERATIONS,IRRIGATION_WEATHER,FINANCIAL_CONTROL',
       irrigationConfig: { create: {} },
     },
@@ -60,38 +48,81 @@ adminRouter.patch('/courses/:id/license', async (req, res) => {
 adminRouter.post('/courses/:id/payments', async (req, res) => {
   const { amountEur, validUntil, method, invoiceRef, notes } = req.body;
   const payment = await prisma.billingRecord.create({
-    data: {
-      courseId: req.params.id,
-      amountEur: Number(amountEur),
-      validUntil: new Date(validUntil),
-      method,
-      invoiceRef,
-      notes,
+    data: { courseId: req.params.id, amountEur: Number(amountEur), validUntil: new Date(validUntil), method, invoiceRef, notes },
+  });
+  await prisma.course.update({ where: { id: req.params.id }, data: { licenseStatus: 'ACTIVE', licenseExpiresAt: new Date(validUntil) } });
+  res.json({ ok: true, payment });
+});
+
+adminRouter.get('/courses/:id/setup', async (req, res) => {
+  const course = await prisma.course.findUnique({
+    where: { id: req.params.id },
+    include: {
+      areas: { orderBy: { sortOrder: 'asc' } }, workTypes: { orderBy: { sortOrder: 'asc' } },
+      machines: { orderBy: { name: 'asc' } }, attachments: { orderBy: { name: 'asc' } },
+      employees: { orderBy: { fullName: 'asc' } }, products: { orderBy: { name: 'asc' } },
+      fuelPrices: true, irrigationConfig: true,
+      memberships: { include: { user: { select: { id: true, email: true, fullName: true } } } },
+      lookupWorkArea: true, lookupWorkMachine: true, lookupMachineArea: true, lookupWorkAttach: true,
     },
   });
-  await prisma.course.update({
-    where: { id: req.params.id },
-    data: { licenseStatus: 'ACTIVE', licenseExpiresAt: new Date(validUntil) },
-  });
-  res.json({ ok: true, payment });
+  res.json({ ok: true, course });
+});
+
+adminRouter.post('/courses/:id/items', async (req, res) => {
+  const courseId = req.params.id;
+  const { kind, data } = req.body;
+  if (kind === 'area') await prisma.courseArea.create({ data: { courseId, code: data.code.toUpperCase(), nameIt: data.nameIt, nameEn: data.nameEn || data.nameIt, nameFr: data.nameFr || data.nameIt, surfaceM2: Number(data.surfaceM2) || 0, sortOrder: Number(data.sortOrder) || 0 } });
+  if (kind === 'workType') await prisma.workType.create({ data: { courseId, code: data.code.toUpperCase(), nameIt: data.nameIt, nameEn: data.nameEn || data.nameIt, nameFr: data.nameFr || data.nameIt, sortOrder: Number(data.sortOrder) || 0 } });
+  if (kind === 'machine') await prisma.machine.create({ data: { courseId, name: data.name, initialHours: Number(data.initialHours) || 0, hourlyCost: Number(data.hourlyCost) || 0, fuelType: (data.fuelType as FuelType) || 'GASOLIO' } });
+  if (kind === 'attachment') await prisma.attachment.create({ data: { courseId, name: data.name, hourlyCost: Number(data.hourlyCost) || 0 } });
+  if (kind === 'employee') await prisma.employee.create({ data: { courseId, code: data.code || null, fullName: data.fullName, hourlyCost: Number(data.hourlyCost) || 0 } });
+  if (kind === 'product') { const s = Number(data.initialStock) || 0; await prisma.product.create({ data: { courseId, name: data.name, unit: data.unit || 'kg', initialStock: s, currentStock: s, minThreshold: Number(data.minThreshold) || 0, unitPrice: Number(data.unitPrice) || 0 } }); }
+  if (kind === 'fuel') await prisma.fuelPrice.upsert({ where: { courseId_fuelType: { courseId, fuelType: data.fuelType as FuelType } }, update: { pricePerL: Number(data.pricePerL) }, create: { courseId, fuelType: data.fuelType as FuelType, pricePerL: Number(data.pricePerL) } });
+  if (kind === 'irrigation') await prisma.irrigationConfig.upsert({ where: { courseId }, update: { sprinklerFlowLh: Number(data.sprinklerFlowLh), systemEfficiency: Number(data.systemEfficiency), deficitThresholdMm: Number(data.deficitThresholdMm), highWindAlertKmh: Number(data.highWindAlertKmh) }, create: { courseId, sprinklerFlowLh: Number(data.sprinklerFlowLh) || 450, systemEfficiency: Number(data.systemEfficiency) || 0.8, deficitThresholdMm: Number(data.deficitThresholdMm) || 1.5, highWindAlertKmh: Number(data.highWindAlertKmh) || 20 } });
+  res.json({ ok: true });
+});
+
+adminRouter.delete('/courses/:id/items/:kind/:itemId', async (req, res) => {
+  const { kind, itemId } = req.params;
+  if (kind === 'area') await prisma.courseArea.delete({ where: { id: itemId } });
+  if (kind === 'workType') await prisma.workType.delete({ where: { id: itemId } });
+  if (kind === 'machine') await prisma.machine.delete({ where: { id: itemId } });
+  if (kind === 'attachment') await prisma.attachment.delete({ where: { id: itemId } });
+  if (kind === 'employee') await prisma.employee.delete({ where: { id: itemId } });
+  if (kind === 'product') await prisma.product.delete({ where: { id: itemId } });
+  if (kind === 'membership') await prisma.courseMembership.delete({ where: { id: itemId } });
+  res.json({ ok: true });
+});
+
+adminRouter.post('/courses/:id/lookups/toggle', async (req, res) => {
+  const courseId = req.params.id;
+  const { type, workTypeId, areaId, machineId, attachmentId } = req.body;
+  if (type === 'WORK_AREA') {
+    const ex = await prisma.lookupWorkArea.findUnique({ where: { courseId_workTypeId_areaId: { courseId, workTypeId, areaId } } });
+    ex ? await prisma.lookupWorkArea.delete({ where: { id: ex.id } }) : await prisma.lookupWorkArea.create({ data: { courseId, workTypeId, areaId } });
+  } else if (type === 'WORK_MACHINE') {
+    const ex = await prisma.lookupWorkMachine.findUnique({ where: { courseId_workTypeId_machineId: { courseId, workTypeId, machineId } } });
+    ex ? await prisma.lookupWorkMachine.delete({ where: { id: ex.id } }) : await prisma.lookupWorkMachine.create({ data: { courseId, workTypeId, machineId } });
+  } else if (type === 'MACHINE_AREA') {
+    const ex = await prisma.lookupMachineArea.findUnique({ where: { courseId_machineId_areaId: { courseId, machineId, areaId } } });
+    ex ? await prisma.lookupMachineArea.delete({ where: { id: ex.id } }) : await prisma.lookupMachineArea.create({ data: { courseId, machineId, areaId } });
+  } else if (type === 'WORK_ATTACHMENT') {
+    const ex = await prisma.lookupWorkAttachment.findUnique({ where: { courseId_workTypeId_attachmentId: { courseId, workTypeId, attachmentId } } });
+    ex ? await prisma.lookupWorkAttachment.delete({ where: { id: ex.id } }) : await prisma.lookupWorkAttachment.create({ data: { courseId, workTypeId, attachmentId } });
+  }
+  res.json({ ok: true });
 });
 
 adminRouter.post('/users/assign', async (req, res) => {
   const { email, fullName, password, globalRole, courseId, courseRole } = req.body;
   const normalizedEmail = String(email).toLowerCase().trim();
   const hash = password ? await bcrypt.hash(String(password), 10) : await bcrypt.hash('Changeme123!', 10);
-
   const user = await prisma.user.upsert({
     where: { email: normalizedEmail },
     update: { fullName, ...(password ? { passwordHash: hash } : {}) },
-    create: {
-      email: normalizedEmail,
-      fullName,
-      passwordHash: hash,
-      globalRole: (globalRole as Role) || 'GREENKEEPER',
-    },
+    create: { email: normalizedEmail, fullName, passwordHash: hash, globalRole: (globalRole as Role) || 'GREENKEEPER' },
   });
-
   if (courseId && courseRole) {
     await prisma.courseMembership.upsert({
       where: { userId_courseId: { userId: user.id, courseId } },
@@ -99,6 +130,24 @@ adminRouter.post('/users/assign', async (req, res) => {
       create: { userId: user.id, courseId, role: courseRole as Role },
     });
   }
-
   res.json({ ok: true, userId: user.id });
+});
+
+adminRouter.patch('/courses/:id/items/:kind/:itemId', async (req, res) => {
+  const { kind, itemId } = req.params;
+  const { addStock, unitPrice, hourlyCost, surfaceM2 } = req.body;
+  if (kind === 'product') {
+    await prisma.product.update({
+      where: { id: itemId },
+      data: {
+        ...(addStock ? { currentStock: { increment: Number(addStock) } } : {}),
+        ...(unitPrice !== undefined ? { unitPrice: Number(unitPrice) } : {}),
+      },
+    });
+  }
+  if (kind === 'machine' && hourlyCost !== undefined) await prisma.machine.update({ where: { id: itemId }, data: { hourlyCost: Number(hourlyCost) } });
+  if (kind === 'attachment' && hourlyCost !== undefined) await prisma.attachment.update({ where: { id: itemId }, data: { hourlyCost: Number(hourlyCost) } });
+  if (kind === 'employee' && hourlyCost !== undefined) await prisma.employee.update({ where: { id: itemId }, data: { hourlyCost: Number(hourlyCost) } });
+  if (kind === 'area' && surfaceM2 !== undefined) await prisma.courseArea.update({ where: { id: itemId }, data: { surfaceM2: Number(surfaceM2) } });
+  res.json({ ok: true });
 });

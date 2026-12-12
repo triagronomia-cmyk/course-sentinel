@@ -240,3 +240,85 @@ operationsRouter.patch('/rates', requirePerm('MANAGE_RATES_PRICES'), async (req:
 
   res.json({ ok: true });
 });
+
+operationsRouter.delete('/worklogs/:id', requirePerm('MANAGE_RATES_PRICES'), async (req: AuthedRequest, res) => {
+  const courseId = req.activeCourseId!;
+  const log = await prisma.workLog.findFirst({ where: { id: String(req.params.id), courseId } });
+  if (!log) return res.status(404).json({ ok: false });
+  if (log.productId && log.productQty > 0) {
+    await prisma.product.update({ where: { id: log.productId }, data: { currentStock: { increment: log.productQty } } });
+  }
+  await prisma.workLog.delete({ where: { id: log.id } });
+  res.json({ ok: true });
+});
+
+operationsRouter.patch('/worklogs/:id/validate', requirePerm('MANAGE_RATES_PRICES'), async (req: AuthedRequest, res) => {
+  const courseId = req.activeCourseId!;
+  await prisma.workLog.updateMany({ where: { id: String(req.params.id), courseId }, data: { validatedById: req.user!.userId } });
+  res.json({ ok: true });
+});
+
+operationsRouter.get('/maintenance', async (req: AuthedRequest, res) => {
+  const courseId = req.activeCourseId!;
+  const [logs, machines, workSums] = await Promise.all([
+    prisma.maintenanceLog.findMany({
+      where: { courseId },
+      include: { machine: { select: { id: true, name: true, status: true } } },
+      orderBy: { performedAt: 'desc' },
+      take: 50,
+    }),
+    prisma.machine.findMany({ where: { courseId, isActive: true }, orderBy: { name: 'asc' } }),
+    prisma.workLog.groupBy({ by: ['machineId'], where: { courseId, machineId: { not: null } }, _sum: { hoursWorked: true } }),
+  ]);
+
+  const hoursMap = new Map(workSums.map((w) => [w.machineId!, w._sum.hoursWorked || 0]));
+  const fleetStatus = machines.map((m) => {
+    const worked = hoursMap.get(m.id) || 0;
+    const totalHours = Math.round((m.initialHours + worked) * 10) / 10;
+    const baseService = m.lastServiceHours > 0 ? m.lastServiceHours : m.initialHours;
+    const hoursSinceService = Math.round(Math.max(0, totalHours - baseService) * 10) / 10;
+    const remainingToService = Math.round((m.serviceIntervalHrs - hoursSinceService) * 10) / 10;
+    return { ...m, totalHours, hoursSinceService, remainingToService };
+  });
+
+  res.json({ ok: true, logs, fleetStatus });
+});
+
+operationsRouter.post('/maintenance', requirePerm('CREATE_WORKLOG'), async (req: AuthedRequest, res) => {
+  const courseId = req.activeCourseId!;
+  const { machineId, category, downtimeHrs, partsCostEur, description, setMachineStatus } = req.body;
+  const item = await prisma.maintenanceLog.create({
+    data: {
+      courseId,
+      machineId,
+      category: category || 'GUASTO',
+      downtimeHrs: Number(downtimeHrs) || 0,
+      partsCostEur: Number(partsCostEur) || 0,
+      description,
+    },
+  });
+
+  const updateData: any = {};
+  if (setMachineStatus) updateData.status = setMachineStatus;
+  if (category === 'TAGLIANDO') {
+    const m = await prisma.machine.findUnique({ where: { id: machineId } });
+    const agg = await prisma.workLog.aggregate({ where: { courseId, machineId }, _sum: { hoursWorked: true } });
+    updateData.lastServiceHours = (m?.initialHours || 0) + (agg._sum.hoursWorked || 0);
+  }
+  if (Object.keys(updateData).length > 0) {
+    await prisma.machine.updateMany({ where: { id: machineId, courseId }, data: updateData });
+  }
+  res.json({ ok: true, item });
+});
+
+operationsRouter.patch('/machines/:id/status', requirePerm('CREATE_WORKLOG'), async (req: AuthedRequest, res) => {
+  const { status, serviceIntervalHrs } = req.body;
+  await prisma.machine.updateMany({
+    where: { id: String(req.params.id), courseId: req.activeCourseId! },
+    data: {
+      ...(status ? { status } : {}),
+      ...(serviceIntervalHrs !== undefined ? { serviceIntervalHrs: Number(serviceIntervalHrs) } : {}),
+    },
+  });
+  res.json({ ok: true });
+});
