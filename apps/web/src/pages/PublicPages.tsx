@@ -285,61 +285,112 @@ export const ProductDetailPage: React.FC<{ product: 'cs' | 'ds'; onNavigate: (p:
   );
 };
 
-export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredReason?: boolean }> = ({ onSuccess, expiredReason }) => {
+export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredReason?: boolean; onNavigate?: (p: string) => void }> = ({ onSuccess, expiredReason, onNavigate }) => {
   const { t } = useTranslation();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setLoading(true);
     try {
-      const data = await apiFetch('/api/auth/login', { method: 'POST', body: JSON.stringify({ email, password }) });
-      localStorage.setItem('cs_token', data.token);
+      const data = await apiFetch("/api/auth/login", { method: "POST", body: JSON.stringify({ email, password }) });
+      localStorage.setItem("cs_token", data.token);
       onSuccess(data.token);
     } catch (err: any) {
-      setError(err.code || 'LOGIN_FAILED');
+      setError(err.code || "Credenziali non valide o errore di connessione");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="max-w-md mx-auto px-4 py-16">
-      {expiredReason && (
-        <div className="mb-6 p-4 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-800 dark:text-amber-200 flex items-start gap-3 text-sm">
-          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" />
-          <span>{t('license.expiredBanner')}</span>
+    <div
+      className="min-h-screen flex flex-col items-center justify-center p-4"
+      style={{ background: "linear-gradient(135deg, #0F172A 0%, #064E3B 65%, #14532D 100%)" }}
+    >
+      <div className="w-full max-w-md p-8 sm:p-9 space-y-6 bg-white rounded-3xl shadow-2xl border border-amber-500/20">
+        {expiredReason && (
+          <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 flex items-start gap-2.5 text-xs">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+            <span>{t("license.expiredBanner")}</span>
+          </div>
+        )}
+
+        <div className="flex flex-col items-center text-center">
+          <img src="/logo-completo.png" alt="Triagronomia" className="h-24 w-auto mb-4 object-contain" />
+          <span className="inline-block px-3.5 py-1 rounded-full text-[11px] font-extrabold uppercase tracking-widest bg-emerald-950 text-amber-400 mb-2.5">
+            Course Sentinel
+          </span>
+          <h1 className="text-2xl sm:text-3xl font-black text-slate-900">Area Riservata</h1>
+          <p className="text-sm text-slate-500 mt-1">Accedi alla piattaforma gestionale Triagronomia</p>
         </div>
-      )}
-      <form onSubmit={handleSubmit} className="card-editorial p-8 space-y-6 border-t-4 border-t-[#0A4A2C]">
-        <div className="flex items-center gap-3.5">
-          <div className="w-11 h-11 rounded-2xl bg-[#0B0F19] border border-[#B8964A]/40 flex items-center justify-center p-2">
-            <img src="/logo-simbolo.png" alt="Triagronomia" className="w-full h-full object-contain" />
+
+        {error && (
+          <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium text-center">
+            {error}
           </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <div className="text-[11px] font-bold tracking-[0.18em] text-[#B8964A] uppercase">TRIAGRONOMIA</div>
-            <h1 className="font-serif text-2xl font-bold">Course Sentinel</h1>
+            <label htmlFor="cs-email" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Email professionale
+            </label>
+            <input
+              id="cs-email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nome@circolo.it"
+              className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50/70 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:border-transparent transition-all"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="cs-password" className="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+              Password
+            </label>
+            <input
+              id="cs-password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full px-4 py-3 border border-slate-200 rounded-xl bg-slate-50/70 text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-800 focus:border-transparent transition-all"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading}
+            className="w-full py-3.5 px-4 rounded-xl bg-emerald-900 hover:bg-emerald-800 text-white font-bold text-base shadow-lg shadow-emerald-950/25 transition-all duration-200 disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? "Accesso in corso..." : "Accedi alla Dashboard →"}
+          </button>
+        </form>
+
+        <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+          <button
+            type="button"
+            onClick={() => (onNavigate ? onNavigate("home") : (window.location.href = "/"))}
+            className="font-semibold text-slate-600 hover:text-emerald-900 transition-colors cursor-pointer"
+          >
+            ← Home Page
+          </button>
+          <div className="space-x-2">
+            <button type="button" onClick={() => onNavigate?.("privacy")} className="hover:underline">Privacy</button>
+            <span>·</span>
+            <button type="button" onClick={() => onNavigate?.("cookies")} className="hover:underline">Cookie</button>
+            <span>·</span>
+            <button type="button" onClick={() => onNavigate?.("privacy")} className="hover:underline">Termini</button>
           </div>
         </div>
-        {error && <div className="p-3 rounded-xl bg-red-500/15 text-red-600 dark:text-red-300 text-xs">{error}</div>}
-        <div className="space-y-4">
-          <div>
-            <label className="block text-xs font-semibold mb-1">Email</label>
-            <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/15 text-sm" placeholder="nome@golfclub.it" />
-          </div>
-          <div>
-            <label className="block text-xs font-semibold mb-1">Password</label>
-            <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200 dark:border-white/15 text-sm" />
-          </div>
-        </div>
-        <button type="submit" disabled={loading} className="btn-tria w-full py-3 rounded-xl">
-          <Lock className="w-4 h-4" />{loading ? '...' : t('nav.login')}
-        </button>
-      </form>
+      </div>
     </div>
   );
 };
