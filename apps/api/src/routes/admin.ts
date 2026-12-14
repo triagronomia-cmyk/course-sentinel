@@ -1,3 +1,4 @@
+import crypto from "crypto";
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma, LicenseStatus, Role, FuelType, SectorType, MachineCategory } from '@course-sentinel/db';
@@ -101,7 +102,7 @@ adminRouter.post('/courses/:id/items', async (req, res) => {
       const normalizedEmail = String(data.email).toLowerCase().trim();
       let u = await prisma.user.findUnique({ where: { email: normalizedEmail } });
       if (!u) {
-        const hash = await bcrypt.hash(String(data.password || 'Greenkeeper2026!'), 10);
+        const hash = await bcrypt.hash(String(data.password || crypto.randomBytes(12).toString('base64url')), 10);
         u = await prisma.user.create({ data: { email: normalizedEmail, fullName: data.fullName, passwordHash: hash, globalRole: 'GREENKEEPER' } });
       }
       await prisma.courseMembership.upsert({ where: { userId_courseId: { userId: u.id, courseId } }, update: {}, create: { userId: u.id, courseId, role: 'GREENKEEPER' } });
@@ -152,7 +153,7 @@ adminRouter.post('/users/assign', async (req, res) => {
   const normalizedEmail = String(email).toLowerCase().trim();
   let user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
   if (!user) {
-    const hash = await bcrypt.hash(String(password || 'CourseSentinel2026!'), 10);
+    const hash = await bcrypt.hash(String(password || crypto.randomBytes(12).toString('base64url')), 10);
     user = await prisma.user.create({ data: { email: normalizedEmail, fullName: fullName || normalizedEmail, passwordHash: hash, globalRole: (globalRole as Role) || 'GREENKEEPER' } });
   }
   if (courseId && courseRole) {
@@ -171,4 +172,21 @@ adminRouter.patch('/courses/:id/items/:kind/:itemId', async (req, res) => {
   if (kind === 'employee') await prisma.employee.update({ where: { id: itemId }, data: { ...(hourlyCost !== undefined ? { hourlyCost: Number(hourlyCost) } : {}), ...(pinCode !== undefined ? { pinCode } : {}), ...(hourBankBalance !== undefined ? { hourBankBalance: Number(hourBankBalance) } : {}) } });
   if (kind === 'area') await prisma.courseArea.update({ where: { id: itemId }, data: { ...(surfaceM2 !== undefined ? { surfaceM2: Number(surfaceM2) } : {}), ...(isRobotCovered !== undefined ? { isRobotCovered: Boolean(isRobotCovered) } : {}), ...(siteId !== undefined ? { siteId: siteId || null } : {}) } });
   res.json({ ok: true });
+});
+
+
+adminRouter.patch("/users/:id/security", async (req, res) => {
+  const { id } = req.params;
+  const { isActive, newPassword } = req.body || {};
+  const data: any = {};
+  if (typeof isActive === "boolean") data.isActive = isActive;
+  if (newPassword && String(newPassword).length >= 8) {
+    data.passwordHash = await bcrypt.hash(String(newPassword), 10);
+  }
+  const updated = await prisma.user.update({
+    where: { id },
+    data,
+    select: { id: true, email: true, fullName: true, globalRole: true, isActive: true },
+  });
+  res.json({ ok: true, user: updated });
 });

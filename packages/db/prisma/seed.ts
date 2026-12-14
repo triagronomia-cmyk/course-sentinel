@@ -1,15 +1,18 @@
+import crypto from "crypto";
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
 async function main() {
-  const adminHash = await bcrypt.hash('Triagronomia2026!', 10);
-  const demoHash = await bcrypt.hash('Demo2026!', 10);
+  const envAdminPwd = process.env.ADMIN_PASSWORD?.trim();
+  const adminHash = await bcrypt.hash(envAdminPwd || crypto.randomBytes(16).toString('base64url'), 10);
+  const demoEnabled = process.env.ENABLE_DEMO_SEED === 'true';
+  const demoHash = await bcrypt.hash(process.env.DEMO_PASSWORD?.trim() || crypto.randomBytes(16).toString('base64url'), 10);
 
   await prisma.user.upsert({
     where: { email: 'admin@triagronomia.it' },
-    update: {},
+    update: envAdminPwd ? { passwordHash: adminHash, isActive: true } : {},
     create: {
       email: 'admin@triagronomia.it',
       passwordHash: adminHash,
@@ -92,11 +95,15 @@ async function main() {
   ];
 
   for (const u of demoUsers) {
-    const user = await prisma.user.upsert({
-      where: { email: u.email },
-      update: {},
-      create: { email: u.email, passwordHash: demoHash, fullName: u.fullName, globalRole: u.role },
-    });
+    const user = if (demoEnabled) {
+      await prisma.user.upsert({
+        where: { email: u.email },
+        update: { isActive: true },
+        create: { email: u.email, passwordHash: demoHash, fullName: u.fullName, globalRole: u.role },
+      });
+    } else {
+      await prisma.user.updateMany({ where: { email: u.email }, data: { isActive: false } });
+    }
     await prisma.courseMembership.upsert({
       where: { userId_courseId: { userId: user.id, courseId: course.id } },
       update: { role: u.role },

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sun, Moon, LogOut, Shield, Eye } from 'lucide-react';
-import { AppRole, CourseItem } from '../lib/api';
+import { Sun, Moon, LogOut, Shield, Eye, KeyRound } from 'lucide-react';
+import { apiFetch, AppRole, CourseItem } from '../lib/api';
 
 interface NavbarProps {
   dark: boolean; onToggleDark: () => void; page: string; onNavigate: (p: string) => void;
@@ -18,6 +18,20 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { t, i18n } = useTranslation();
   const changeLang = (code: 'it' | 'en' | 'fr') => { i18n.changeLanguage(code); localStorage.setItem('tria_lang', code); };
+
+  const handleChangePassword = async () => {
+    const currentPassword = window.prompt("Inserisci la password attuale:");
+    if (!currentPassword) return;
+    const newPassword = window.prompt("Nuova password (minimo 8 caratteri):");
+    if (!newPassword) return;
+    if (newPassword.length < 8) { window.alert("La nuova password deve avere almeno 8 caratteri."); return; }
+    try {
+      await apiFetch("/api/auth/change-password", { method: "POST", body: JSON.stringify({ currentPassword, newPassword }) });
+      window.alert("Password aggiornata con successo!");
+    } catch (e: any) {
+      window.alert(e?.message || "Errore cambio password");
+    }
+  };
 
   if (user) {
     return (
@@ -49,6 +63,10 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             <button onClick={onToggleDark} className="p-2 rounded-xl bg-emerald-50/90 dark:bg-slate-700/70 hover:bg-emerald-100 transition" aria-label="Theme">
               {dark ? <Sun className="w-4 h-4 text-[#D4B46A]" /> : <Moon className="w-4 h-4 text-amber-500" />}
+            </button>
+
+            <button onClick={handleChangePassword} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Cambia Password">
+              <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
             </button>
 
             <button onClick={onLogout} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition" title={t('nav.logout')}>

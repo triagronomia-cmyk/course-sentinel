@@ -172,3 +172,20 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
     courses: user.memberships.map((m) => ({ course: m.course, role: m.role })),
   });
 });
+
+
+authRouter.post("/change-password", async (req: any, res) => {
+  const userId = req.auth?.userId;
+  if (!userId) return res.status(401).json({ error: "Non autenticato" });
+  const { currentPassword, newPassword } = req.body || {};
+  if (!currentPassword || !newPassword || String(newPassword).length < 8) {
+    return res.status(400).json({ error: "La nuova password deve avere almeno 8 caratteri" });
+  }
+  const user = await prisma.user.findUnique({ where: { id: userId } });
+  if (!user || !user.isActive) return res.status(404).json({ error: "Utente non trovato" });
+  const valid = await bcrypt.compare(String(currentPassword), user.passwordHash);
+  if (!valid) return res.status(401).json({ error: "Password attuale non corretta" });
+  const passwordHash = await bcrypt.hash(String(newPassword), 10);
+  await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  res.json({ ok: true });
+});
