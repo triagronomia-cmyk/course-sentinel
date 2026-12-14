@@ -95,20 +95,20 @@ async function main() {
   ];
 
   for (const u of demoUsers) {
-    const user = if (demoEnabled) {
-      await prisma.user.upsert({
+    if (demoEnabled) {
+      const user = await prisma.user.upsert({
         where: { email: u.email },
         update: { isActive: true },
         create: { email: u.email, passwordHash: demoHash, fullName: u.fullName, globalRole: u.role },
       });
+      await prisma.courseMembership.upsert({
+        where: { userId_courseId: { userId: user.id, courseId: course.id } },
+        update: { role: u.role },
+        create: { userId: user.id, courseId: course.id, role: u.role },
+      });
     } else {
       await prisma.user.updateMany({ where: { email: u.email }, data: { isActive: false } });
     }
-    await prisma.courseMembership.upsert({
-      where: { userId_courseId: { userId: user.id, courseId: course.id } },
-      update: { role: u.role },
-      create: { userId: user.id, courseId: course.id, role: u.role },
-    });
   }
 
   console.log('Seed Course-Sentinel completato!');
