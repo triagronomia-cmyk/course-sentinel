@@ -22,12 +22,57 @@ enum LicenseStatus {
   SUSPENDED
 }
 
+enum SectorType {
+  GOLF
+  CALCIO
+  VERDE_PUBBLICO
+  MULTI_SPORT
+}
+
 enum FuelType {
   GASOLIO
   BENZINA
   MISCELA
   ELETTRICO
   NESSUNO
+}
+
+enum MachineCategory {
+  TRACTOR
+  MOWER
+  UTILITY
+  ROBOT
+  OTHER
+}
+
+enum WorkOrderStatus {
+  ASSIGNED
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum PartOrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  ORDERED
+  RECEIVED
+}
+
+enum LeaveType {
+  FERIE
+  PERMESSO
+  RECUPERO_ORE
+  MALATTIA
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
 }
 
 enum Language {
@@ -48,12 +93,14 @@ model User {
   updatedAt    DateTime           @updatedAt
   memberships  CourseMembership[]
   workLogs     WorkLog[]          @relation("CreatedByUser")
+  employee     Employee?
 }
 
 model Course {
   id               String        @id @default(cuid())
   name             String
   slug             String        @unique
+  sectorType       SectorType    @default(GOLF)
   country          String        @default("IT")
   timezone         String        @default("Europe/Rome")
   currency         String        @default("EUR")
@@ -68,6 +115,7 @@ model Course {
 
   memberships       CourseMembership[]
   billingRecords    BillingRecord[]
+  sites             Site[]
   employees         Employee[]
   areas             CourseArea[]
   workTypes         WorkType[]
@@ -76,7 +124,11 @@ model Course {
   fuelPrices        FuelPrice[]
   products          Product[]
   workLogs          WorkLog[]
+  workOrders        WorkOrder[]
   maintenanceLogs   MaintenanceLog[]
+  serviceSchedules  ServiceSchedule[]
+  partOrderRequests PartOrderRequest[]
+  leaveRequests     LeaveRequest[]
   weatherDaily      WeatherDaily[]
   irrigationConfig  IrrigationConfig?
   irrigationPlans   IrrigationPlan[]
@@ -84,6 +136,25 @@ model Course {
   lookupMachineArea LookupMachineArea[]
   lookupWorkMachine LookupWorkMachine[]
   lookupWorkAttach  LookupWorkAttachment[]
+}
+
+model Site {
+  id         String   @id @default(cuid())
+  courseId   String
+  name       String
+  clientName String?
+  address    String?
+  notes      String?
+  isActive   Boolean  @default(true)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  course     Course       @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  areas      CourseArea[]
+  workOrders WorkOrder[]
+
+  @@unique([courseId, name])
+  @@index([courseId])
 }
 
 model CourseMembership {
@@ -116,34 +187,47 @@ model BillingRecord {
 }
 
 model Employee {
-  id         String   @id @default(cuid())
-  courseId   String
-  code       String?
-  fullName   String
-  hourlyCost Float    @default(0)
-  isActive   Boolean  @default(true)
-  createdAt  DateTime @default(now())
+  id              String   @id @default(cuid())
+  courseId        String
+  userId          String?  @unique
+  code            String?
+  pinCode         String?
+  fullName        String
+  hourlyCost      Float    @default(0)
+  hourBankBalance Float    @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
 
-  course   Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  workLogs WorkLog[]
+  course        Course         @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user          User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  workLogs      WorkLog[]
+  workOrders    WorkOrder[]
+  leaveRequests LeaveRequest[]
+
   @@index([courseId])
 }
 
 model CourseArea {
-  id        String @id @default(cuid())
-  courseId  String
-  code      String
-  nameIt    String
-  nameEn    String
-  nameFr    String
-  surfaceM2 Float  @default(0)
-  sortOrder Int    @default(0)
+  id             String  @id @default(cuid())
+  courseId       String
+  siteId         String?
+  code           String
+  nameIt         String
+  nameEn         String
+  nameFr         String
+  surfaceM2      Float   @default(0)
+  isRobotCovered Boolean @default(false)
+  sortOrder      Int     @default(0)
 
   course         Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  site           Site?               @relation(fields: [siteId], references: [id], onDelete: SetNull)
   workLogs       WorkLog[]
+  workOrders     WorkOrder[]
   lookupWorks    LookupWorkArea[]
   lookupMachines LookupMachineArea[]
+
   @@unique([courseId, code])
+  @@index([siteId])
 }
 
 model WorkType {
@@ -157,6 +241,7 @@ model WorkType {
 
   course            Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
   workLogs          WorkLog[]
+  workOrders        WorkOrder[]
   lookupAreas       LookupWorkArea[]
   lookupMachines    LookupWorkMachine[]
   lookupAttachments LookupWorkAttachment[]
@@ -164,23 +249,34 @@ model WorkType {
 }
 
 model Machine {
-  id           String   @id @default(cuid())
-  courseId     String
-  name         String
-  initialHours Float    @default(0)
-  hourlyCost   Float    @default(0)
-  fuelType           FuelType @default(GASOLIO)
-  status             String   @default("OPERATIONAL")
-  serviceIntervalHrs Float    @default(250)
-  lastServiceHours   Float    @default(0)
-  isActive     Boolean  @default(true)
-  createdAt    DateTime @default(now())
+  id                     String          @id @default(cuid())
+  courseId               String
+  name                   String
+  brand                  String?
+  model                  String?
+  serialNumber           String?
+  category               MachineCategory @default(TRACTOR)
+  isAutonomousRobot      Boolean         @default(false)
+  initialHours           Float           @default(0)
+  hourlyCost             Float           @default(0)
+  fuelType               FuelType        @default(GASOLIO)
+  status                 String          @default("OPERATIONAL")
+  serviceIntervalHrs     Float           @default(250)
+  lastServiceHours       Float           @default(0)
+  bladeChangeIntervalHrs Float?
+  lastBladeChangeHours   Float           @default(0)
+  isActive               Boolean         @default(true)
+  createdAt              DateTime        @default(now())
 
-  course          Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
-  workLogs        WorkLog[]
-  maintenanceLogs MaintenanceLog[]
-  lookupAreas     LookupMachineArea[]
-  lookupWorks     LookupWorkMachine[]
+  course            Course              @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  workLogs          WorkLog[]
+  workOrders        WorkOrder[]
+  maintenanceLogs   MaintenanceLog[]
+  serviceSchedules  ServiceSchedule[]
+  partOrderRequests PartOrderRequest[]
+  lookupAreas       LookupMachineArea[]
+  lookupWorks       LookupWorkMachine[]
+
   @@unique([courseId, name])
 }
 
@@ -193,6 +289,7 @@ model Attachment {
 
   course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
   workLogs    WorkLog[]
+  workOrders  WorkOrder[]
   lookupWorks LookupWorkAttachment[]
   @@unique([courseId, name])
 }
@@ -268,6 +365,42 @@ model LookupWorkAttachment {
   @@unique([courseId, workTypeId, attachmentId])
 }
 
+model WorkOrder {
+  id               String          @id @default(cuid())
+  courseId         String
+  siteId           String?
+  employeeId       String
+  areaId           String
+  workTypeId       String
+  machineId        String?
+  attachmentId     String?
+  scheduledDate    DateTime
+  priority         Int             @default(2)
+  estimatedMinutes Int             @default(120)
+  status           WorkOrderStatus @default(ASSIGNED)
+  startedAt        DateTime?
+  endedAt          DateTime?
+  actualMinutes    Int?
+  autoPaused       Boolean         @default(false)
+  notes            String?
+  operatorNotes    String?
+  workLogId        String?
+  createdByUserId  String
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  course     Course      @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  site       Site?       @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  employee   Employee    @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  area       CourseArea  @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  workType   WorkType    @relation(fields: [workTypeId], references: [id], onDelete: Cascade)
+  machine    Machine?    @relation(fields: [machineId], references: [id], onDelete: SetNull)
+  attachment Attachment? @relation(fields: [attachmentId], references: [id], onDelete: SetNull)
+
+  @@index([courseId, scheduledDate])
+  @@index([courseId, employeeId, scheduledDate])
+}
+
 model WorkLog {
   id              String   @id @default(cuid())
   courseId        String
@@ -289,6 +422,7 @@ model WorkLog {
 
   laborCostEur    Float    @default(0)
   machineCostEur  Float    @default(0)
+  attachCostEur   Float    @default(0)
   fuelCostEur     Float    @default(0)
   productCostEur  Float    @default(0)
   totalCostEur    Float    @default(0)
@@ -313,20 +447,97 @@ model WorkLog {
 }
 
 model MaintenanceLog {
-  id          String   @id @default(cuid())
-  courseId    String
-  machineId   String
-  workLogId   String?
+  id           String   @id @default(cuid())
+  courseId     String
+  machineId    String
+  workLogId    String?
   downtimeHrs  Float
   category     String   @default("GUASTO")
   partsCostEur Float    @default(0)
-  description String?
-  performedAt DateTime @default(now())
+  description  String?
+  performedAt  DateTime @default(now())
 
   course  Course  @relation(fields: [courseId], references: [id], onDelete: Cascade)
   machine Machine @relation(fields: [machineId], references: [id], onDelete: Cascade)
 
   @@index([courseId, machineId])
+}
+
+model ServiceSchedule {
+  id                 String   @id @default(cuid())
+  courseId           String
+  machineId          String
+  title              String
+  intervalHours      Float
+  lastPerformedHours Float    @default(0)
+  standardPartsNotes String?
+  isActive           Boolean  @default(true)
+  createdAt          DateTime @default(now())
+
+  course            Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  machine           Machine            @relation(fields: [machineId], references: [id], onDelete: Cascade)
+  partOrderRequests PartOrderRequest[]
+
+  @@index([courseId, machineId])
+}
+
+model PartOrderRequest {
+  id                String          @id @default(cuid())
+  courseId          String
+  machineId         String?
+  serviceScheduleId String?
+  supplierName      String?
+  urgency           String          @default("NORMALE")
+  status            PartOrderStatus @default(PENDING_APPROVAL)
+  notes             String?
+  rejectionReason   String?
+  totalEstimatedEur Float           @default(0)
+  requestedById     String
+  approvedById      String?
+  approvedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+
+  course          Course           @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  machine         Machine?         @relation(fields: [machineId], references: [id], onDelete: SetNull)
+  serviceSchedule ServiceSchedule? @relation(fields: [serviceScheduleId], references: [id], onDelete: SetNull)
+  items           PartOrderItem[]
+
+  @@index([courseId, status])
+}
+
+model PartOrderItem {
+  id                 String @id @default(cuid())
+  partOrderRequestId String
+  partCode           String
+  description        String
+  quantity           Float  @default(1)
+  unitPriceEur       Float  @default(0)
+
+  request PartOrderRequest @relation(fields: [partOrderRequestId], references: [id], onDelete: Cascade)
+
+  @@index([partOrderRequestId])
+}
+
+model LeaveRequest {
+  id           String      @id @default(cuid())
+  courseId     String
+  employeeId   String
+  type         LeaveType
+  startDate    DateTime
+  endDate      DateTime
+  hours        Float       @default(8)
+  status       LeaveStatus @default(PENDING)
+  notes        String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  createdAt    DateTime    @default(now())
+
+  course   Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, startDate])
+  @@index([courseId, employeeId])
 }
 
 model WeatherDaily {

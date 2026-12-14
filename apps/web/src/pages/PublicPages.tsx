@@ -322,7 +322,7 @@ export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredRe
         </div>
         <div className="flex justify-end gap-1">
           {["it", "en", "fr"].map((lng) => (
-            <button key={lng} type="button" onClick={() => t && (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
+            <button key={lng} type="button" onClick={() => (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
               {lng}
             </button>
           ))}

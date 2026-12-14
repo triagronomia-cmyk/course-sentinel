@@ -13,6 +13,11 @@ authRouter.post('/login', async (req, res) => {
 
   const user = await prisma.user.findUnique({
     where: { email: String(email).toLowerCase().trim() },
+    include: {
+      employee: {
+        select: { id: true, courseId: true, fullName: true, code: true, hourBankBalance: true, isActive: true },
+      },
+    },
   });
 
   if (!user || !user.isActive) {
@@ -40,6 +45,59 @@ authRouter.post('/login', async (req, res) => {
       globalRole: user.globalRole,
       language: user.language,
     },
+    employee: user.employee && user.employee.isActive ? user.employee : null,
+  });
+});
+
+authRouter.post('/pin-login', async (req, res) => {
+  const { courseSlug, pinCode } = req.body || {};
+  if (!courseSlug || !pinCode) {
+    return res.status(400).json({ ok: false, error: 'MISSING_PIN_OR_COURSE' });
+  }
+
+  const course = await prisma.course.findUnique({
+    where: { slug: String(courseSlug).trim() },
+  });
+  if (!course) return res.status(404).json({ ok: false, error: 'COURSE_NOT_FOUND' });
+
+  const emp = await prisma.employee.findFirst({
+    where: {
+      courseId: course.id,
+      pinCode: String(pinCode).trim(),
+      isActive: true,
+      userId: { not: null },
+    },
+    include: { user: true },
+  });
+
+  if (!emp || !emp.user || !emp.user.isActive) {
+    return res.status(401).json({ ok: false, error: 'INVALID_PIN' });
+  }
+
+  const token = signToken({
+    userId: emp.user.id,
+    email: emp.user.email,
+    globalRole: emp.user.globalRole,
+  });
+
+  res.json({
+    ok: true,
+    token,
+    user: {
+      id: emp.user.id,
+      email: emp.user.email,
+      fullName: emp.user.fullName,
+      globalRole: emp.user.globalRole,
+      language: emp.user.language,
+    },
+    employee: {
+      id: emp.id,
+      courseId: emp.courseId,
+      fullName: emp.fullName,
+      code: emp.code,
+      hourBankBalance: emp.hourBankBalance,
+      isActive: emp.isActive,
+    },
   });
 });
 
@@ -47,6 +105,9 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
   const user = await prisma.user.findUnique({
     where: { id: req.user!.userId },
     include: {
+      employee: {
+        select: { id: true, courseId: true, fullName: true, code: true, hourBankBalance: true, isActive: true },
+      },
       memberships: {
         include: {
           course: {
@@ -54,6 +115,7 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
               id: true,
               name: true,
               slug: true,
+              sectorType: true,
               country: true,
               licenseStatus: true,
               licenseExpiresAt: true,
@@ -75,6 +137,7 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
         id: true,
         name: true,
         slug: true,
+        sectorType: true,
         country: true,
         licenseStatus: true,
         licenseExpiresAt: true,
@@ -91,6 +154,7 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
         globalRole: user.globalRole,
         language: user.language,
       },
+      employee: user.employee && user.employee.isActive ? user.employee : null,
       courses: allCourses.map((c) => ({ course: c, role: 'ADMIN' })),
     });
   }
@@ -104,6 +168,7 @@ authRouter.get('/me', requireAuth, async (req: AuthedRequest, res) => {
       globalRole: user.globalRole,
       language: user.language,
     },
+    employee: user.employee && user.employee.isActive ? user.employee : null,
     courses: user.memberships.map((m) => ({ course: m.course, role: m.role })),
   });
 });

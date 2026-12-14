@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { FileDown, RefreshCw, Droplets, Tractor, AlertTriangle, Euro, Wrench, Package, BarChart3 } from 'lucide-react';
 import { AppRole, apiFetch } from '../lib/api';
 import { OperationsAndWorkshopPanel } from '../components/OperationsAndWorkshopPanel';
+import { CommandBoardPanel } from '../components/CommandBoardPanel';
+import { OemPartsAndServicePanel } from '../components/OemPartsAndServicePanel';
 
 interface Props {
   courseId: string; effectiveRole: AppRole; previewRole: AppRole | '';
@@ -14,7 +16,7 @@ export const ControlRoomPage: React.FC<Props> = ({
 }) => {
   const { t } = useTranslation();
   const [syncing, setSyncing] = useState(false);
-  const [section, setSection] = useState<'finance' | 'fleet' | 'overview'>('finance');
+  const [section, setSection] = useState<'command' | 'finance' | 'fleet' | 'overview'>('command');
 
   const canSeeCosts = effectiveRole === 'ADMIN' || effectiveRole === 'DIREZIONE';
   const canEditRates = effectiveRole === 'ADMIN' || effectiveRole === 'DIREZIONE';
@@ -53,6 +55,9 @@ export const ControlRoomPage: React.FC<Props> = ({
         </div>
 
         <nav className="p-2.5 flex md:block gap-1.5 overflow-x-auto md:space-y-1">
+          <button onClick={() => setSection('command')} className={`w-full text-left whitespace-nowrap flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${section === 'command' ? 'bg-[#0A4A2C] text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-white/5'}`}>
+            <AlertTriangle className="w-4 h-4" /> Comando &amp; Squadra
+          </button>
           <button onClick={() => setSection('finance')} className={`w-full text-left whitespace-nowrap flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${section === 'finance' ? 'bg-[#0A4A2C] text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-white/5'}`}>
             <BarChart3 className="w-4 h-4" /> Costi &amp; Magazzino
           </button>
@@ -71,6 +76,7 @@ export const ControlRoomPage: React.FC<Props> = ({
       </aside>
 
       <div className="flex-1 min-w-0 space-y-6 w-full">
+        {section === 'command' && (<CommandBoardPanel courseId={courseId} previewRole={previewRole} bootstrap={bootstrap} onWorkCompleted={onRefresh} />)}
         {section === 'finance' && (
           <div className="space-y-6">
             {canSeeCosts && summary.financial && (
@@ -125,6 +131,7 @@ export const ControlRoomPage: React.FC<Props> = ({
                 </table>
               </div>
             </div>
+            <OemPartsAndServicePanel courseId={courseId} effectiveRole={effectiveRole} previewRole={previewRole} machines={bootstrap?.machines || []} />
             <OperationsAndWorkshopPanel courseId={courseId} previewRole={previewRole} canManage={canEditRates} bootstrap={bootstrap} onRefresh={onRefresh} />
           </div>
         )}

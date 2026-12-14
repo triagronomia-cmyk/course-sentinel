@@ -1,8 +1,10 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { CheckCircle2, Wrench, Clock, Fuel, Package, ClipboardList } from 'lucide-react';
+import { CheckCircle2, Clock, Fuel, Package, ClipboardList, Bot } from 'lucide-react';
 import { AppRole, apiFetch } from '../lib/api';
 import { WalkieTalkieInput } from '../components/WalkieTalkieInput';
+import { CommandBoardPanel } from '../components/CommandBoardPanel';
+import { getSectorLabels } from '../lib/sectorLabels';
 
 interface Props {
   courseId: string; courseName?: string; userName?: string; previewRole: AppRole | ''; bootstrap: any; logs: any[]; onSaved: () => void;
@@ -10,7 +12,11 @@ interface Props {
 
 export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName, previewRole, bootstrap, logs, onSaved }) => {
   const { t, i18n } = useTranslation();
-  const [employeeId, setEmployeeId] = useState(bootstrap?.employees?.[0]?.id || '');
+  const labels = getSectorLabels(bootstrap?.sectorType);
+  const myEmp = bootstrap?.myEmployee;
+
+  const [employeeId, setEmployeeId] = useState(myEmp?.id || bootstrap?.employees?.[0]?.id || '');
+  const [siteId, setSiteId] = useState('');
   const [areaId, setAreaId] = useState('');
   const [workTypeId, setWorkTypeId] = useState('');
   const [machineId, setMachineId] = useState('');
@@ -24,8 +30,21 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(null);
   const [voiceMaint, setVoiceMaint] = useState<any>(null);
 
+  useEffect(() => {
+    if (bootstrap?.myEmployee?.id) {
+      setEmployeeId(bootstrap.myEmployee.id);
+    } else if (!employeeId && bootstrap?.employees?.[0]?.id) {
+      setEmployeeId(bootstrap.employees[0].id);
+    }
+  }, [bootstrap, employeeId]);
+
   const labelByLang = (item: any) =>
     !item ? '' : i18n.language === 'en' ? item.nameEn || item.nameIt : i18n.language === 'fr' ? item.nameFr || item.nameIt : item.nameIt;
+
+  const filteredAreas = useMemo(() => {
+    const all = bootstrap?.areas || [];
+    return siteId ? all.filter((a: any) => a.siteId === siteId) : all;
+  }, [bootstrap, siteId]);
 
   const allowedWorkTypes = useMemo(() => {
     if (!bootstrap) return [];
@@ -73,15 +92,26 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
 
   return (
     <div className="space-y-6 pb-10">
-      <div className="text-center pt-1 space-y-1"><h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">{courseName || ""}</h1>{userName && <p className="text-sm font-medium opacity-75">Buongiorno, {userName}</p>}</div>
+      <div className="text-center pt-1 space-y-1">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">{courseName || ""}</h1>
+        {(myEmp?.fullName || userName) && (
+          <p className="text-sm font-semibold text-[#0A4A2C] dark:text-emerald-400">
+            Buongiorno, {myEmp?.fullName || userName} {myEmp ? `• ${labels.operator} Riconosciuto` : ''}
+          </p>
+        )}
+      </div>
+
+      <CommandBoardPanel courseId={courseId} previewRole={previewRole} bootstrap={bootstrap} isOperatorView={true} onWorkCompleted={onSaved} />
 
       <div className="grid lg:grid-cols-3 gap-6">
         <form onSubmit={handleSubmit} className="lg:col-span-2 bg-transparent p-6 sm:p-7 rounded-3xl space-y-5">
+          <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Registrazione Lavoro Extra / Fuori Ordine</div>
           {feedback && (<div className="flex justify-end"><span className={`px-3.5 py-1 rounded-full text-xs font-bold border ${feedback.ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-red-100 text-red-800 border-red-300'}`}>{feedback.text}</span></div>)}
           <WalkieTalkieInput bootstrap={bootstrap} lang={i18n.language} onClear={() => {
+            if (!myEmp) setEmployeeId('');
             setAreaId(''); setWorkTypeId(''); setMachineId(''); setAttachmentId(''); setHoursWorked('1'); setFuelType('NESSUNO'); setFuelLiters(''); setProductId(''); setProductQty(''); setVoiceMaint(null); setFeedback(null);
-          }} onParsed={(d, txt) => {
-            if (d.employeeId) setEmployeeId(d.employeeId);
+          }} onParsed={(d) => {
+            if (d.employeeId && !myEmp) setEmployeeId(d.employeeId);
             if (d.areaId) setAreaId(d.areaId);
             if (d.workTypeId) setWorkTypeId(d.workTypeId);
             if (d.machineId) setMachineId(d.machineId);
@@ -108,21 +138,34 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
             </div>
           )}
 
-          <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. Operatore</label>
-            <select required value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl box-3d font-semibold text-sm">
-              <option value="">Seleziona operatore...</option>
-              {(bootstrap?.employees || []).map((emp: any) => (<option key={emp.id} value={emp.id}>{emp.fullName}</option>))}
-            </select>
-          </div>
+          {!myEmp && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">1. {labels.operator}</label>
+              <select required value={employeeId} onChange={(e) => setEmployeeId(e.target.value)} className="w-full px-3.5 py-2.5 rounded-xl box-3d font-semibold text-sm">
+                <option value="">Seleziona {labels.operator.toLowerCase()}...</option>
+                {(bootstrap?.employees || []).map((emp: any) => (<option key={emp.id} value={emp.id}>{emp.fullName}</option>))}
+              </select>
+            </div>
+          )}
+
+          {(bootstrap?.sites || []).length > 0 && (
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{labels.site}</label>
+              <select value={siteId} onChange={(e) => { setSiteId(e.target.value); setAreaId(''); }} className="w-full px-3.5 py-2.5 rounded-xl box-3d font-semibold text-sm">
+                <option value="">Tutti i {labels.sites}</option>
+                {(bootstrap?.sites || []).map((s: any) => (<option key={s.id} value={s.id}>{s.name}</option>))}
+              </select>
+            </div>
+          )}
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. Area del Campo</label>
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">2. {labels.area}</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              {(bootstrap?.areas || []).map((a: any) => (
+              {filteredAreas.map((a: any) => (
                 <button type="button" key={a.id} onClick={() => { setAreaId(a.id); setWorkTypeId(''); setMachineId(''); }}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${areaId === a.id ? 'bg-[#0A4A2C] text-white border-[#0A4A2C] shadow-xs' : 'box-3d hover:border-[#0A4A2C]/40'}`}>
-                  {labelByLang(a)}
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1 ${areaId === a.id ? 'bg-[#0A4A2C] text-white border-[#0A4A2C] shadow-xs' : 'box-3d hover:border-[#0A4A2C]/40'}`}>
+                  <span>{labelByLang(a)}</span>
+                  {a.isRobotCovered && <Bot className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
                 </button>
               ))}
             </div>
@@ -133,7 +176,7 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
               {allowedWorkTypes.map((w: any) => (
                 <button type="button" key={w.id} onClick={() => { setWorkTypeId(w.id); setMachineId(''); }}
-                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${workTypeId === w.id ? 'bg-[#B8964A] text-[#0B0F19] border-[#B8964A] shadow-xs' : 'box-3d hover:border-[#B8964A]/50'}`}>
+                  className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition ${workTypeId === w.id ? 'bg-[#0A4A2C] text-white border-[#0A4A2C]' : 'box-3d hover:border-[#0A4A2C]/40'}`}>
                   {labelByLang(w)}
                 </button>
               ))}
@@ -142,10 +185,10 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Macchina (opzionale)</label>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Macchina / Robot (opzionale)</label>
               <select value={machineId} onChange={(e) => setMachineId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl box-3d text-sm">
                 <option value="">-- Nessuna macchina --</option>
-                {allowedMachines.map((m: any) => <option key={m.id} value={m.id}>{m.name}</option>)}
+                {allowedMachines.map((m: any) => <option key={m.id} value={m.id}>{m.isAutonomousRobot ? '🤖 ' : ''}{m.name}</option>)}
               </select>
             </div>
             <div>
@@ -165,12 +208,12 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1 mb-1"><Fuel className="w-3 h-3" /> Carburante</label>
               <select value={fuelType} onChange={(e) => setFuelType(e.target.value)} className="w-full px-2.5 py-2.5 rounded-xl box-3d text-sm">
-                <option value="NESSUNO">No</option><option value="GASOLIO">Gasolio</option><option value="BENZINA">Benzina</option><option value="MISCELA">Miscela</option>
+                <option value="NESSUNO">No</option><option value="GASOLIO">Gasolio</option><option value="BENZINA">Benzina</option><option value="MISCELA">Miscela</option><option value="ELETTRICO">Elettrico</option>
               </select>
             </div>
             <div>
               <label className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block mb-1">Litri</label>
-              <input type="number" step="0.5" min="0" disabled={fuelType === 'NESSUNO'} value={fuelLiters} onChange={(e) => setFuelLiters(e.target.value)} className="w-full px-3 py-2.5 rounded-xl box-3d text-sm disabled:opacity-40" />
+              <input type="number" step="0.5" min="0" disabled={fuelType === 'NESSUNO' || fuelType === 'ELETTRICO'} value={fuelLiters} onChange={(e) => setFuelLiters(e.target.value)} className="w-full px-3 py-2.5 rounded-xl box-3d text-sm disabled:opacity-40" />
             </div>
           </div>
 

@@ -7,18 +7,23 @@ import {
   hasPermission,
 } from '@course-sentinel/core';
 import { AuthedRequest, requireAuth, requireCourseContext, requirePerm } from '../middleware/auth';
+import { commandRouter } from './commandAndWorkshop';
 
 export const operationsRouter = Router();
 
 operationsRouter.use(requireAuth, requireCourseContext('OPERATIONS'));
+operationsRouter.use(commandRouter);
 
 operationsRouter.get('/bootstrap', async (req: AuthedRequest, res) => {
   const courseId = req.activeCourseId!;
   const canSeePrices = hasPermission(req.effectiveRole!, 'VIEW_FINANCIAL_COSTS');
 
-  const [areas, workTypes, machines, attachments, employees, products, fuelPrices, wArea, mArea, wMach, wAtt] =
+  const [courseInfo, sites, myEmployee, areas, workTypes, machines, attachments, employees, products, fuelPrices, wArea, mArea, wMach, wAtt] =
     await Promise.all([
-      prisma.courseArea.findMany({ where: { courseId }, orderBy: { sortOrder: 'asc' } }),
+      prisma.course.findUnique({ where: { id: courseId }, select: { id: true, name: true, slug: true, sectorType: true } }),
+      prisma.site.findMany({ where: { courseId, isActive: true }, orderBy: { sortOrder: 'asc' } }),
+      prisma.employee.findFirst({ where: { courseId, userId: req.user!.userId } }),
+      prisma.courseArea.findMany({ where: { courseId }, orderBy: { sortOrder: 'asc' }, include: { site: { select: { id: true, name: true } } } }),
       prisma.workType.findMany({ where: { courseId }, orderBy: { sortOrder: 'asc' } }),
       prisma.machine.findMany({ where: { courseId, isActive: true }, orderBy: { name: 'asc' } }),
       prisma.attachment.findMany({ where: { courseId, isActive: true }, orderBy: { name: 'asc' } }),
@@ -35,6 +40,9 @@ operationsRouter.get('/bootstrap', async (req: AuthedRequest, res) => {
     ok: true,
     effectiveRole: req.effectiveRole,
     enabledModules: req.enabledModules,
+    sectorType: courseInfo?.sectorType || 'GOLF',
+    sites,
+    myEmployee,
     areas,
     workTypes,
     machines: machines.map((m) => ({ ...m, hourlyCost: canSeePrices ? m.hourlyCost : undefined })),
