@@ -91,9 +91,9 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
   if (!bootstrap) return null;
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="space-y-3 sm:space-y-5 pb-10">
       <div className="text-center pt-1 space-y-1">
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight">{courseName || ""}</h1>
+        <h1 className="font-display text-lg sm:text-2xl font-extrabold tracking-tight">{courseName || ""}</h1>
         {(myEmp?.fullName || userName) && (
           <p className="text-sm font-semibold text-[#0A4A2C] dark:text-emerald-400">
             Buongiorno, {myEmp?.fullName || userName} {myEmp ? `• ${labels.operator} Riconosciuto` : ''}
@@ -104,7 +104,7 @@ export const FieldEntryPage: React.FC<Props> = ({ courseId, courseName, userName
       <CommandBoardPanel courseId={courseId} previewRole={previewRole} bootstrap={bootstrap} isOperatorView={true} onWorkCompleted={onSaved} />
 
       <div className="grid lg:grid-cols-3 gap-6">
-        <form onSubmit={handleSubmit} className="lg:col-span-2 bg-transparent p-6 sm:p-7 rounded-3xl space-y-5">
+        <form onSubmit={handleSubmit} className="lg:col-span-2 bg-transparent p-4 sm:p-6 rounded-2xl sm:rounded-3xl space-y-4">
           <div className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Registrazione Lavoro Extra / Fuori Ordine</div>
           {feedback && (<div className="flex justify-end"><span className={`px-3.5 py-1 rounded-full text-xs font-bold border ${feedback.ok ? 'bg-emerald-100 text-emerald-900 border-emerald-300' : 'bg-red-100 text-red-800 border-red-300'}`}>{feedback.text}</span></div>)}
           <WalkieTalkieInput bootstrap={bootstrap} lang={i18n.language} onClear={() => {

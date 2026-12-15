@@ -314,16 +314,9 @@ export const LoginPage: React.FC<{ onSuccess: (token: string) => void; expiredRe
     >
       <div className="w-full max-w-md p-8 sm:p-9 space-y-6 bg-white rounded-3xl shadow-2xl border border-amber-500/20">
         <div className="flex justify-end gap-1">
-          {["it", "en", "fr"].map((lng) => (
-            <button key={lng} type="button" onClick={() => (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
-              {lng}
-            </button>
-          ))}
-        </div>
-        <div className="flex justify-end gap-1">
-          {["it", "en", "fr"].map((lng) => (
-            <button key={lng} type="button" onClick={() => (window as any).i18next?.changeLanguage?.(lng)} className="px-2 py-0.5 text-[11px] font-bold uppercase rounded-md bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white transition">
-              {lng}
+          {[{ c: "it", f: "🇮🇹" }, { c: "en", f: "🇬🇧" }, { c: "fr", f: "🇫🇷" }].map((x) => (
+            <button key={x.c} type="button" onClick={() => { (window as any).i18next?.changeLanguage?.(x.c); localStorage.setItem('tria_lang', x.c); }} className={`px-2.5 py-1 text-[11px] font-bold uppercase rounded-lg transition ${((window as any).i18next?.language || localStorage.getItem('tria_lang') || 'it') === x.c ? "bg-[#0A4A2C] text-white" : "bg-slate-100 text-slate-700 hover:bg-emerald-900 hover:text-white"}`}>
+              {x.f} {x.c}
             </button>
           ))}
         </div>

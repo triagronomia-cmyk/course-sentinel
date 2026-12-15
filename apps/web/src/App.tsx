@@ -149,12 +149,12 @@ export function App() {
         )}
 
         {user && page === 'workspace' && (
-          <div className="max-w-7xl mx-auto px-4 py-6 space-y-6">
+          <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-6 space-y-3 sm:space-y-5">
             {effectiveRole !== 'GREENKEEPER' && (
               <div className="flex gap-2 border-b border-current/10 pb-3">
                 <button
                   onClick={() => setTab('control')}
-                  className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                  className={`flex-1 sm:flex-initial whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold ${
                     tab === 'control' ? 'bg-[#0A4A2C] text-white' : 'opacity-70 hover:opacity-100'
                   }`}
                 >
@@ -162,7 +162,7 @@ export function App() {
                 </button>
                 <button
                   onClick={() => setTab('field')}
-                  className={`px-4 py-2 rounded-lg text-sm font-bold ${
+                  className={`flex-1 sm:flex-initial whitespace-nowrap px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-bold ${
                     tab === 'field' ? 'bg-[#0A4A2C] text-white' : 'opacity-70 hover:opacity-100'
                   }`}
                 >

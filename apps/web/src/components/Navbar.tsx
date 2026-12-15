@@ -35,52 +35,68 @@ export const Navbar: React.FC<NavbarProps> = ({
 
   if (user) {
     return (
-      <header className="w-full pt-4 pb-2 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <button onClick={() => onNavigate('workspace')} className="shrink-0">
-            <img src="/logo-completo.png" alt="Triagronomia" className="h-14 sm:h-16 w-auto object-contain dark:brightness-0 dark:invert" />
-          </button>
-
-          <div className="inline-flex flex-wrap items-center gap-2 bg-white/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 py-1.5 shadow-xs">
-            {courses.length > 0 && user.globalRole !== 'GREENKEEPER' && (
-              <select value={activeCourseId} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent text-xs font-bold px-2 py-1 rounded-full focus:outline-none">
-                {courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
+      <header className="w-full pt-2.5 pb-1.5 px-3 sm:px-6 border-b border-slate-200/70 dark:border-white/10 bg-white/80 dark:bg-[#0B0F19]/90 backdrop-blur-md">
+        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div className="flex items-center justify-between gap-2">
+            <button onClick={() => onNavigate(user.globalRole === 'ADMIN' ? 'admin' : 'workspace')} className="shrink-0">
+              <img src="/logo-completo.png" alt="Triagronomia" className="h-8 sm:h-12 w-auto object-contain dark:brightness-0 dark:invert" />
+            </button>
+            <div className="flex sm:hidden items-center gap-1">
+              <select value={i18n.language} onChange={(e) => changeLang(e.target.value as any)} className="bg-emerald-50 dark:bg-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
+                {FLAGS.map((f) => <option key={f.code} value={f.code}>{f.flag} {f.label}</option>)}
               </select>
-            )}
-            {user.globalRole === 'ADMIN' && (
-              <div className="flex items-center gap-1 px-2 py-1 rounded-full bg-slate-100 dark:bg-slate-700/60">
-                <Eye className="w-3.5 h-3.5 text-[#0A4A2C]" />
-                <select value={previewRole} onChange={(e) => onSelectPreviewRole(e.target.value as AppRole | '')} className="bg-transparent text-xs font-bold focus:outline-none">
-                  <option value="">Admin</option><option value="DIREZIONE">Direzione</option><option value="AGRONOMO">Agronomo</option><option value="SUPERINTENDENT">Superintendent</option><option value="GREENKEEPER">Greenkeeper</option>
-                </select>
-              </div>
-            )}
-            {user.globalRole === 'ADMIN' && (
-              <button onClick={() => onNavigate(page === 'admin' ? 'workspace' : 'admin')} className="px-3 py-1 rounded-full text-xs font-bold bg-[#B8964A]/20 text-[#8A6D2B] dark:text-[#D4B46A] flex items-center gap-1">
-                <Shield className="w-3.5 h-3.5" />{page === 'admin' ? 'Campo' : 'Admin'}
+              <button onClick={onToggleDark} className="p-1.5 rounded-lg bg-emerald-50 dark:bg-slate-800" aria-label="Theme">
+                {dark ? <Sun className="w-4 h-4 text-[#D4B46A]" /> : <Moon className="w-4 h-4 text-amber-500" />}
               </button>
-            )}
-
-            <button onClick={onToggleDark} className="p-2 rounded-xl bg-emerald-50/90 dark:bg-slate-700/70 hover:bg-emerald-100 transition" aria-label="Theme">
-              {dark ? <Sun className="w-4 h-4 text-[#D4B46A]" /> : <Moon className="w-4 h-4 text-amber-500" />}
-            </button>
-
-            <button onClick={handleChangePassword} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition" title="Cambia Password">
-              <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            </button>
-
-            <button onClick={onLogout} className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-700 transition" title={t('nav.logout')}>
-              <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-            </button>
-
-            <div className="flex items-center bg-emerald-50/90 dark:bg-slate-700/70 rounded-xl p-0.5">
-              {FLAGS.map((f) => (
-                <button key={f.code} onClick={() => changeLang(f.code)} className={`px-2 py-1 rounded-lg text-xs font-bold transition ${i18n.language === f.code ? 'bg-[#0A4A2C] text-white shadow-2xs' : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'}`}>
-                  {f.flag} {f.label}
-                </button>
-              ))}
+              <button onClick={handleChangePassword} className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800" title="Cambia Password">
+                <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+              </button>
+              <button onClick={onLogout} className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800" title={t('nav.logout')}>
+                <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+              </button>
             </div>
           </div>
+
+          {(courses.length > 0 && user.globalRole !== 'GREENKEEPER' || user.globalRole === 'ADMIN') && (
+            <div className="flex items-center gap-1.5 bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-xl sm:rounded-full px-2.5 py-1 text-xs">
+              {courses.length > 0 && user.globalRole !== 'GREENKEEPER' && (
+                <select value={activeCourseId} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent font-bold py-1 focus:outline-none flex-1 min-w-0 truncate">
+                  {courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
+                </select>
+              )}
+              {user.globalRole === 'ADMIN' && (
+                <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-700/70 shrink-0">
+                  <Eye className="w-3 h-3 text-[#0A4A2C]" />
+                  <select value={previewRole} onChange={(e) => onSelectPreviewRole(e.target.value as AppRole | '')} className="bg-transparent text-[11px] font-bold focus:outline-none">
+                    <option value="">Admin</option><option value="DIREZIONE">Direzione</option><option value="AGRONOMO">Agronomo</option><option value="SUPERINTENDENT">Superint.</option><option value="GREENKEEPER">Campo</option>
+                  </select>
+                </div>
+              )}
+              {user.globalRole === 'ADMIN' && (
+                <button onClick={() => onNavigate(page === 'admin' ? 'workspace' : 'admin')} className="shrink-0 px-2.5 py-1 rounded-lg sm:rounded-full text-[11px] font-bold bg-[#B8964A]/20 text-[#8A6D2B] dark:text-[#D4B46A] flex items-center gap-1">
+                  <Shield className="w-3 h-3" />{page === 'admin' ? 'Apri Campo' : '← Console Admin'}
+                </button>
+              )}
+              <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-slate-200 dark:border-slate-700">
+                <button onClick={onToggleDark} className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700" aria-label="Theme">
+                  {dark ? <Sun className="w-4 h-4 text-[#D4B46A]" /> : <Moon className="w-4 h-4 text-amber-500" />}
+                </button>
+                <button onClick={handleChangePassword} className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700" title="Cambia Password">
+                  <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                </button>
+                <button onClick={onLogout} className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700" title={t('nav.logout')}>
+                  <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-300" />
+                </button>
+                <div className="flex items-center bg-emerald-50/90 dark:bg-slate-700/70 rounded-lg p-0.5">
+                  {FLAGS.map((f) => (
+                    <button key={f.code} onClick={() => changeLang(f.code)} className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold transition ${i18n.language === f.code ? 'bg-[#0A4A2C] text-white' : 'text-slate-600 dark:text-slate-300'}`}>
+                      {f.flag} {f.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       </header>
     );

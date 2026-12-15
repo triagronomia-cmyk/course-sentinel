@@ -44,9 +44,9 @@ export const ControlRoomPage: React.FC<Props> = ({
   if (!summary) return null;
 
   return (
-    <div className="flex flex-col md:flex-row gap-6 items-start pb-10">
-      <aside className="w-full md:w-60 bg-white/95 dark:bg-[#111827]/95 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-sm shrink-0 overflow-hidden">
-        <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex flex-col items-center text-center">
+    <div className="flex flex-col lg:flex-row gap-4 lg:gap-6 items-start pb-10">
+      <aside className="w-full lg:w-60 bg-white/95 dark:bg-[#111827]/95 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-sm shrink-0 overflow-hidden">
+        <div className="hidden lg:flex p-5 border-b border-slate-200/80 dark:border-white/10 flex-col items-center text-center">
           <img src="/logo-completo.png" alt="Triagronomia" className="h-20 w-auto object-contain mb-2 dark:brightness-0 dark:invert" />
           <span className="text-sm font-black leading-tight text-[#0A4A2C] dark:text-emerald-400 uppercase tracking-wider">
             CRUSCOTTO<br />COSTI &amp; CAMPO
@@ -54,7 +54,7 @@ export const ControlRoomPage: React.FC<Props> = ({
           <span className="mt-1.5 text-[11px] font-semibold text-slate-500">{bootstrap?.course?.name || ''}</span>
         </div>
 
-        <nav className="p-2.5 flex md:block gap-1.5 overflow-x-auto md:space-y-1">
+        <nav className="p-2 flex lg:block gap-1.5 overflow-x-auto lg:space-y-1">
           <button onClick={() => setSection('command')} className={`w-full text-left whitespace-nowrap flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${section === 'command' ? 'bg-[#0A4A2C] text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-white/5'}`}>
             <AlertTriangle className="w-4 h-4" /> Comando &amp; Squadra
           </button>
@@ -67,7 +67,7 @@ export const ControlRoomPage: React.FC<Props> = ({
           <button onClick={() => setSection('overview')} className={`w-full text-left whitespace-nowrap flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${section === 'overview' ? 'bg-[#0A4A2C] text-white font-semibold' : 'hover:bg-slate-100 dark:hover:bg-white/5'}`}>
             <Droplets className="w-4 h-4" /> Meteo &amp; Irrigazione
           </button>
-          <div className="pt-2 mt-2 border-t border-slate-200/80 dark:border-white/10">
+          <div className="lg:pt-2 lg:mt-2 lg:border-t border-slate-200/80 dark:border-white/10 shrink-0">
             <button onClick={handleDownloadPdf} className="w-full text-left whitespace-nowrap flex items-center gap-2 px-3 py-2 text-xs font-bold rounded-lg bg-[#B8964A]/15 text-[#8A6D2B] dark:text-[#D4B46A] hover:bg-[#B8964A]/25">
               <FileDown className="w-4 h-4" /> {t('app.exportPdf')}
             </button>
@@ -80,7 +80,7 @@ export const ControlRoomPage: React.FC<Props> = ({
         {section === 'finance' && (
           <div className="space-y-6">
             {canSeeCosts && summary.financial && (
-              <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
                 <div className="card-editorial p-4 border-l-4 border-l-[#0A4A2C] bg-gradient-to-r from-emerald-50/50 via-white to-white dark:from-emerald-950/30 dark:via-[#111827] dark:to-[#111827]">
                   <div className="text-[11px] font-bold uppercase text-slate-500">Totale Generale</div>
                   <div className="text-2xl font-display font-black tabular-nums text-[#0A4A2C] dark:text-emerald-300 mt-1">€ {Number(summary.financial?.grandTotalEur || 0).toFixed(2)}</div>
@@ -92,7 +92,7 @@ export const ControlRoomPage: React.FC<Props> = ({
               </div>
             )}
 
-            <div className="card-editorial p-6 space-y-4">
+            <div className="card-editorial p-4 sm:p-6 space-y-4">
               <h2 className="font-display text-lg font-extrabold flex items-center gap-2"><Package className="w-5 h-5 text-[#B8964A]" /> Magazzino &amp; Scorte</h2>
               <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {(bootstrap?.products || []).map((p: any) => {
