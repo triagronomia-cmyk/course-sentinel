@@ -32,7 +32,16 @@ export function App() {
   }, [dark]);
 
   const loadSession = useCallback(async () => {
-    const token = localStorage.getItem('cs_token');
+    let token = localStorage.getItem('cs_token');
+    if (!token) {
+      try {
+        const sso = await fetch('/api/auth/sso', { credentials: 'include' }).then(r => r.ok ? r.json() : null);
+        if (sso?.token) {
+          localStorage.setItem('cs_token', sso.token);
+          token = sso.token;
+        }
+      } catch {}
+    }
     if (!token) return;
     try {
       const me = await apiFetch('/api/auth/me');

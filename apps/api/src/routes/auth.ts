@@ -1,3 +1,4 @@
+import jwt from "jsonwebtoken";
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@course-sentinel/db';
@@ -188,4 +189,34 @@ authRouter.post("/change-password", async (req: any, res) => {
   const passwordHash = await bcrypt.hash(String(newPassword), 10);
   await prisma.user.update({ where: { id: userId }, data: { passwordHash } });
   res.json({ ok: true });
+});
+
+
+authRouter.get("/sso", async (req, res) => {
+  try {
+    const cookieHeader = req.headers.cookie || "";
+    const match = cookieHeader.split(";").map(c => c.trim()).find(c => c.startsWith("triagronomia_pass="));
+    if (!match) return res.status(401).json({ ok: false });
+    const passToken = decodeURIComponent(match.split("=")[1]);
+    const secret = process.env.JWT_SECRET || "TriagronomiaSuiteSecret2026!";
+    const decoded: any = jwt.verify(passToken, secret);
+    if (!Array.isArray(decoded.moduli) || !decoded.moduli.includes("course")) {
+      return res.status(403).json({ ok: false });
+    }
+    const email = String(decoded.email).toLowerCase().trim();
+    let user = await prisma.user.findUnique({ where: { email } });
+    if (!user) {
+      user = await prisma.user.create({
+        data: {
+          email,
+          fullName: decoded.nome || email.split("@")[0],
+          passwordHash: await bcrypt.hash(Math.random().toString(36), 10),
+        }
+      });
+    }
+    const token = signToken({ userId: user.id, email: user.email, globalRole: user.globalRole });
+    res.json({ ok: true, token });
+  } catch {
+    res.status(401).json({ ok: false });
+  }
 });
