@@ -11,7 +11,7 @@ import { AppRole, CourseItem, apiFetch } from './lib/api';
 export function App() {
   const { t } = useTranslation();
   const [dark, setDark] = useState(() => localStorage.getItem('tria_theme') === 'dark');
-  const [page, setPage] = useState('home');
+  const [page, setPage] = useState('loading');
   const [user, setUser] = useState<any | null>(null);
   const [courses, setCourses] = useState<Array<{ course: CourseItem; role: AppRole }>>([]);
   const [activeCourseId, setActiveCourseId] = useState('');
@@ -42,7 +42,7 @@ export function App() {
         }
       } catch {}
     }
-    if (!token) return;
+    if (!token) { window.location.replace(window.location.origin.replace('course.', 'www.') + '/login'); return; }
     try {
       const me = await apiFetch('/api/auth/me');
       setUser(me.user);
@@ -53,6 +53,7 @@ export function App() {
       setPage(me.user.globalRole === 'ADMIN' ? 'admin' : 'workspace');
     } catch {
       localStorage.removeItem('cs_token');
+      window.location.replace(window.location.origin.replace('course.', 'www.') + '/login');
     }
   }, []);
 
@@ -116,6 +117,8 @@ export function App() {
     setPreviewRole('');
     setPage('home');
   };
+
+  if (page === 'loading') return <div className="min-h-screen flex items-center justify-center bg-[#0B0F0D] text-white text-sm">Connessione a Triagronomia...</div>;
 
   return (
     <div className="min-h-screen flex flex-col">
