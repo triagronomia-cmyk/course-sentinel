@@ -209,7 +209,7 @@ authRouter.get("/sso", async (req, res) => {
       });
     }
     const token = signToken({ userId: user.id, email: user.email, globalRole: user.globalRole });
-    res.json({ ok: true, token });
+    res.json({ ok: true, token, moduli: decoded.moduli });
   } catch {
     res.status(401).json({ ok: false });
   }
