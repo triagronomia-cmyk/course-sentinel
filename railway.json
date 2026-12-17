@@ -2,11 +2,10 @@
   "$schema": "https://railway.app",
   "build": {
     "builder": "NIXPACKS",
-    "buildCommand": "pnpm install --no-frozen-lockfile && pnpm build"
+    "buildCommand": "pnpm install --no-frozen-lockfile && pnpm --filter @course-sentinel/db exec prisma generate && pnpm build"
   },
   "deploy": {
-    "startCommand": "pnpm --filter @course-sentinel/db exec prisma db push --accept-data-loss && pnpm --filter @course-sentinel/db db:seed && pnpm --filter @course-sentinel/api start",
-    "healthcheckPath": "/api/health",
+    "startCommand": "pnpm --filter @course-sentinel/db exec prisma db push --skip-generate && pnpm --filter @course-sentinel/api start",
     "restartPolicyType": "ON_FAILURE"
   }
 }
