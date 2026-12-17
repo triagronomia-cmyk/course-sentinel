@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { Sun, Moon, LogOut, Shield, Eye, KeyRound } from 'lucide-react';
+import { Sun, Moon, Shield, Eye, KeyRound } from 'lucide-react';
 import { apiFetch, AppRole, CourseItem } from '../lib/api';
 
 interface NavbarProps {
@@ -39,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <button onClick={() => onNavigate(user.globalRole === 'ADMIN' ? 'admin' : 'workspace')} className="shrink-0">
-              <img src="/logo-completo.png" alt="Triagronomia" className="h-8 sm:h-12 w-auto object-contain dark:brightness-0 dark:invert" />
+              <span className="inline-flex items-center px-3 py-1 text-xs font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
             </button>
             <div className="flex sm:hidden items-center gap-1">
               <select value={i18n.language} onChange={(e) => changeLang(e.target.value as any)} className="bg-emerald-50 dark:bg-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -51,9 +51,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               <button onClick={handleChangePassword} className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800" title="Cambia Password">
                 <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
               </button>
-              <button onClick={onLogout} className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800" title={t('nav.logout')}>
-                <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-              </button>
+              
             </div>
           </div>
 
@@ -84,9 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button onClick={handleChangePassword} className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700" title="Cambia Password">
                   <KeyRound className="w-4 h-4 text-slate-600 dark:text-slate-300" />
                 </button>
-                <button onClick={onLogout} className="p-1.5 rounded-lg hover:bg-slate-200/70 dark:hover:bg-slate-700" title={t('nav.logout')}>
-                  <LogOut className="w-4 h-4 text-slate-600 dark:text-slate-300" />
-                </button>
+                
                 <div className="flex items-center bg-emerald-50/90 dark:bg-slate-700/70 rounded-lg p-0.5">
                   {FLAGS.map((f) => (
                     <button key={f.code} onClick={() => changeLang(f.code)} className={`px-1.5 py-0.5 rounded-md text-[11px] font-bold transition ${i18n.language === f.code ? 'bg-[#0A4A2C] text-white' : 'text-slate-600 dark:text-slate-300'}`}>
