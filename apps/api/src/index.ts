@@ -15,6 +15,7 @@ import { pdfRouter } from './routes/pdf';
 import { syncCourseWeather } from './services/weatherSync';
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT) || 4000;
 
 app.use(helmet({ contentSecurityPolicy: false }));

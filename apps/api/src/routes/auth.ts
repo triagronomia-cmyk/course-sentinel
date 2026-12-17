@@ -36,10 +36,7 @@ authRouter.post('/login', async (req, res) => {
     globalRole: user.globalRole,
   });
 
-  res.json({
-    ok: true,
-    token,
-    user: {
+  res.json({ ok: true, token, user: {
       id: user.id,
       email: user.email,
       fullName: user.fullName,
@@ -81,10 +78,7 @@ authRouter.post('/pin-login', async (req, res) => {
     globalRole: emp.user.globalRole,
   });
 
-  res.json({
-    ok: true,
-    token,
-    user: {
+  res.json({ ok: true, token, user: {
       id: emp.user.id,
       email: emp.user.email,
       fullName: emp.user.fullName,
