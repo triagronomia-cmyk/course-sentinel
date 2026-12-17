@@ -48,14 +48,6 @@ adminRouter.patch('/courses/:id/license', async (req, res) => {
   res.json({ ok: true, course });
 });
 
-adminRouter.post('/courses/:id/payments', async (req, res) => {
-  const { amountEur, validUntil, method, invoiceRef, notes } = req.body;
-  const payment = await prisma.billingRecord.create({
-    data: { courseId: req.params.id, amountEur: Number(amountEur), validUntil: new Date(validUntil), method, invoiceRef, notes },
-  });
-  await prisma.course.update({ where: { id: req.params.id }, data: { licenseStatus: 'ACTIVE', licenseExpiresAt: new Date(validUntil) } });
-  res.json({ ok: true, payment });
-});
 
 adminRouter.get('/courses/:id/setup', async (req, res) => {
   const course = await prisma.course.findUnique({

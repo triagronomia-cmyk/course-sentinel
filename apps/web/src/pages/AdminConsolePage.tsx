@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, Plus, CreditCard, ArrowUpRight, Settings, Building2, LayoutGrid } from 'lucide-react';
+import { Shield, Plus, ArrowUpRight, Settings, Building2, LayoutGrid } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { CourseSetupPanel } from '../components/CourseSetupPanel';
 
@@ -12,7 +12,6 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
   const [country, setCountry] = useState('IT');
   const [lat, setLat] = useState('45.07');
   const [lon, setLon] = useState('7.68');
-  const [expiresAt, setExpiresAt] = useState('2027-12-31');
 
   const load = async () => { const res = await apiFetch('/api/admin/courses'); setCourses(res.courses || []); };
   useEffect(() => { load(); }, []);
@@ -21,19 +20,11 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
     e.preventDefault();
     const res = await apiFetch('/api/admin/courses', {
       method: 'POST',
-      body: JSON.stringify({ name, slug, country, latitude: Number(lat), longitude: Number(lon), licenseExpiresAt: expiresAt }),
+      body: JSON.stringify({ name, slug, country, latitude: Number(lat), longitude: Number(lon), licenseExpiresAt: '2099-12-31' }),
     });
     setName(''); setSlug('');
     if (res.course?.id) setSelectedCourseId(res.course.id);
     setActiveTab('overview');
-    load();
-  };
-
-  const registerPayment = async (courseId: string) => {
-    const amount = prompt('Importo incassato (€):', '1200');
-    const validUntil = prompt('Nuova scadenza (YYYY-MM-DD):', '2027-12-31');
-    if (!amount || !validUntil) return;
-    await apiFetch(`/api/admin/courses/${courseId}/payments`, { method: 'POST', body: JSON.stringify({ amountEur: Number(amount), validUntil, method: 'Bonifico' }) });
     load();
   };
 
@@ -97,7 +88,6 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
               <div><label className="font-bold opacity-70">Nome Circolo</label><input required value={name} onChange={e => setName(e.target.value)} placeholder="Golf Club..." className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
               <div><label className="font-bold opacity-70">Slug URL</label><input required value={slug} onChange={e => setSlug(e.target.value)} placeholder="golf-club" className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
-              <div><label className="font-bold opacity-70">Scadenza Licenza</label><input type="date" value={expiresAt} onChange={e => setExpiresAt(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
               <div><label className="font-bold opacity-70">Paese</label><input value={country} onChange={e => setCountry(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
               <div><label className="font-bold opacity-70">Latitudine</label><input value={lat} onChange={e => setLat(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
               <div><label className="font-bold opacity-70">Longitudine</label><input value={lon} onChange={e => setLon(e.target.value)} className="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-white/15 bg-transparent mt-1" /></div>
@@ -121,7 +111,6 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
                       <h3 className="font-display text-lg font-extrabold">{c.name}</h3>
                       <p className="text-xs opacity-70">{c.slug} • {c._count?.areas || 0} aree • {c._count?.machines || 0} mezzi • {c._count?.memberships || 0} utenti</p>
                     </div>
-                    <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">{c.licenseStatus}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
                     {['OPERATIONS', 'IRRIGATION_WEATHER', 'FINANCIAL_CONTROL'].map(m => (
@@ -130,7 +119,6 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10 text-xs">
                     <button onClick={() => setSelectedCourseId(c.id)} className="btn-tria px-3 py-1.5 flex items-center gap-1"><Settings className="w-3.5 h-3.5" /> Configura</button>
-                    <button onClick={() => registerPayment(c.id)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 flex items-center gap-1"><CreditCard className="w-3.5 h-3.5" /> Incasso</button>
                     <button onClick={() => onEnterCourse(c.id)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 flex items-center gap-1 ml-auto font-bold">Apri Campo <ArrowUpRight className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>

@@ -53,11 +53,6 @@ export function requireCourseContext(requiredModule?: string) {
       return next();
     }
 
-    const isExpired = course.licenseStatus === 'SUSPENDED' || new Date(course.licenseExpiresAt) < new Date();
-    if (isExpired) {
-      return res.status(403).json({ ok: false, error: 'LICENSE_EXPIRED', expiresAt: course.licenseExpiresAt });
-    }
-
     const membership = await prisma.courseMembership.findUnique({
       where: { userId_courseId: { userId: req.user.userId, courseId: course.id } },
     });
