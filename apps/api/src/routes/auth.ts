@@ -220,7 +220,7 @@ authRouter.get("/sso", async (req, res) => {
     const clubs = Array.isArray(decoded.circoliAssegnati) ? decoded.circoliAssegnati : [];
     const validCourseIds: string[] = [];
     for (const c of clubs) {
-      if (!isAdm && Array.isArray(c.moduli) && !c.moduli.includes("course")) continue;
+      if (Array.isArray(c.moduli) && !c.moduli.includes("course")) continue;
       const slug = String(c.slug || ("club-" + c.portalId));
       const allowedSectors = ["GOLF", "CALCIO", "VERDE_PUBBLICO", "MULTI_SPORT"];
       const sectorType: any = allowedSectors.includes(c.settore) ? c.settore : "GOLF";
