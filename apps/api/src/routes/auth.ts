@@ -199,6 +199,10 @@ authRouter.get("/sso", async (req, res) => {
       return res.status(403).json({ ok: false });
     }
     const email = String(decoded.email).toLowerCase().trim();
+    const isAdm = email === "andrea@triagronomia.com" || decoded.ruoloOperativo === "ADMIN";
+    const allowedRoles = ["ADMIN", "DIREZIONE", "AGRONOMO", "SUPERINTENDENT", "GREENKEEPER"];
+    const targetRole: any = isAdm ? "ADMIN" : (allowedRoles.includes(decoded.ruoloOperativo) ? decoded.ruoloOperativo : "SUPERINTENDENT");
+
     let user = await prisma.user.findUnique({ where: { email } });
     if (!user) {
       user = await prisma.user.create({
@@ -206,12 +210,53 @@ authRouter.get("/sso", async (req, res) => {
           email,
           fullName: decoded.nome || email.split("@")[0],
           passwordHash: await bcrypt.hash(Math.random().toString(36), 10),
+          globalRole: targetRole,
         }
       });
+    } else if (user.globalRole !== targetRole) {
+      user = await prisma.user.update({ where: { id: user.id }, data: { globalRole: targetRole, fullName: decoded.nome || user.fullName } });
     }
+
+    const clubs = Array.isArray(decoded.circoliAssegnati) ? decoded.circoliAssegnati : [];
+    const validCourseIds: string[] = [];
+    for (const c of clubs) {
+      if (!isAdm && Array.isArray(c.moduli) && !c.moduli.includes("course")) continue;
+      const slug = String(c.slug || ("club-" + c.portalId));
+      const allowedSectors = ["GOLF", "CALCIO", "VERDE_PUBBLICO", "MULTI_SPORT"];
+      const sectorType: any = allowedSectors.includes(c.settore) ? c.settore : "GOLF";
+      let course = await prisma.course.findUnique({ where: { slug } });
+      if (!course) {
+        course = await prisma.course.create({
+          data: {
+            name: String(c.nome || "Circolo"),
+            slug,
+            sectorType,
+            latitude: Number(c.lat || 45.07),
+            longitude: Number(c.lon || 7.68),
+            licenseStatus: "ACTIVE",
+            planName: "SUITE",
+            licenseExpiresAt: new Date("2099-12-31T23:59:59.000Z"),
+          }
+        });
+      }
+      validCourseIds.push(course.id);
+      if (!isAdm) {
+        await prisma.courseMembership.upsert({
+          where: { userId_courseId: { userId: user.id, courseId: course.id } },
+          update: { role: targetRole },
+          create: { userId: user.id, courseId: course.id, role: targetRole }
+        });
+      }
+    }
+    if (!isAdm && clubs.length > 0) {
+      await prisma.courseMembership.deleteMany({
+        where: { userId: user.id, courseId: { notIn: validCourseIds } }
+      });
+    }
+
     const token = signToken({ userId: user.id, email: user.email, globalRole: user.globalRole });
     res.json({ ok: true, token, moduli: decoded.moduli });
-  } catch {
+  } catch (e) {
     res.status(401).json({ ok: false });
   }
 });
