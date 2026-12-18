@@ -38,9 +38,6 @@ export const Navbar: React.FC<NavbarProps> = ({
       <header className="w-full h-14 px-3 sm:px-6 border-b border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-[#0B0F19]/90 backdrop-blur-md flex items-center font-sans relative z-30">
         <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
-            <button onClick={() => onNavigate(user.globalRole === 'ADMIN' ? 'admin' : 'workspace')} className="shrink-0">
-              <span className="h-8 inline-flex items-center px-3.5 text-xs font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
-            </button>
             <div className="flex sm:hidden items-center gap-1">
               <select value={i18n.language} onChange={(e) => changeLang(e.target.value as any)} className="bg-emerald-50 dark:bg-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
                 {FLAGS.map((f) => <option key={f.code} value={f.code}>{f.flag} {f.label}</option>)}
@@ -56,7 +53,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {(courses.length > 0 && user.globalRole !== 'GREENKEEPER' || user.globalRole === 'ADMIN') && (
-            <div className="font-sans h-9 inline-flex items-center gap-1.5 bg-slate-50/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 text-xs">
+            <div className="font-sans h-9 inline-flex items-center gap-1.5 bg-slate-50/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 text-xs" ml-auto>
               {user.globalRole !== 'GREENKEEPER' && (
                 <select value={activeCourseId} disabled={courses.length === 0} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent text-[11px] font-bold h-7 focus:outline-none w-auto min-w-[170px] max-w-[210px] truncate cursor-pointer shrink-0">
                   {courses.length === 0 ? <option value="">Nessun campo</option> : courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
