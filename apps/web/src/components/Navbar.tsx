@@ -57,15 +57,15 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           {(courses.length > 0 && user.globalRole !== 'GREENKEEPER' || user.globalRole === 'ADMIN') && (
             <div className="font-sans h-9 inline-flex items-center gap-1.5 bg-slate-50/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 text-xs">
-              {courses.length > 0 && user.globalRole !== 'GREENKEEPER' && (
-                <select value={activeCourseId} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent font-bold py-1 focus:outline-none flex-1 min-w-0 truncate">
-                  {courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
+              {user.globalRole !== 'GREENKEEPER' && (
+                <select value={activeCourseId} disabled={courses.length === 0} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent text-[11px] font-bold h-7 focus:outline-none w-auto max-w-[165px] sm:max-w-[210px] truncate cursor-pointer">
+                  {courses.length === 0 ? <option value="">Nessun campo</option> : courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
                 </select>
               )}
               {user.globalRole === 'ADMIN' && (
                 <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-700/70 shrink-0">
                   <Eye className="w-3 h-3 text-[#0A4A2C]" />
-                  <select value={previewRole} onChange={(e) => onSelectPreviewRole(e.target.value as AppRole | '')} className="bg-transparent text-[11px] font-bold focus:outline-none">
+                  <select value={previewRole} onChange={(e) => onSelectPreviewRole(e.target.value as AppRole | '')} className="bg-transparent text-[11px] font-bold focus:outline-none cursor-pointer w-auto">
                     <option value="">Admin</option><option value="DIREZIONE">Direzione</option><option value="AGRONOMO">Agronomo</option><option value="SUPERINTENDENT">Superintendent</option>
                   </select>
                 </div>
