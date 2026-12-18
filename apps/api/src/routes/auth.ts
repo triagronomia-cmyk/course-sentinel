@@ -188,10 +188,11 @@ authRouter.post("/change-password", async (req: any, res) => {
 
 authRouter.get("/sso", async (req, res) => {
   try {
+    const qToken = typeof req.query.sso === "string" ? req.query.sso : "";
     const cookieHeader = req.headers.cookie || "";
     const match = cookieHeader.split(";").map(c => c.trim()).find(c => c.startsWith("triagronomia_pass="));
-    if (!match) return res.status(401).json({ ok: false });
-    const passToken = decodeURIComponent(match.split("=")[1]);
+    const passToken = qToken || (match ? decodeURIComponent(match.split("=")[1]) : "");
+    if (!passToken) return res.status(401).json({ ok: false });
     const secret = process.env.JWT_SECRET || "TriagronomiaSuiteSecret2026!";
     const decoded: any = jwt.verify(passToken, secret);
     if (!Array.isArray(decoded.moduli) || !decoded.moduli.includes("course")) {

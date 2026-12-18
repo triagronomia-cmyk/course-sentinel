@@ -32,10 +32,13 @@ export function App() {
   }, [dark]);
 
   const loadSession = useCallback(async () => {
-    let token = localStorage.getItem('cs_token');
+    const urlSso = new URLSearchParams(window.location.search).get('sso');
+    let token = urlSso ? null : localStorage.getItem('cs_token');
     if (!token) {
       try {
-        const sso = await fetch('/api/auth/sso', { credentials: 'include' }).then(r => r.ok ? r.json() : null);
+        const ssoUrl = urlSso ? `/api/auth/sso?sso=${encodeURIComponent(urlSso)}` : '/api/auth/sso';
+        const sso = await fetch(ssoUrl, { credentials: 'include' }).then(r => r.ok ? r.json() : null);
+        if (urlSso) window.history.replaceState({}, '', window.location.pathname);
         if (sso?.token) {
           localStorage.setItem('cs_token', sso.token);
           token = sso.token;
