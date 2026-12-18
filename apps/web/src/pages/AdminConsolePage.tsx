@@ -135,30 +135,36 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
         )}
 
         {activeTab === 'overview' && !selectedCourseId && (
-          <div className="grid md:grid-cols-2 gap-4">
-            {courses.map(c => {
-              const mods = (c.billingNotes || 'OPERATIONS,IRRIGATION_WEATHER,FINANCIAL_CONTROL').split(',');
-              return (
-                <div key={c.id} className="card-editorial p-5 border-l-4 border-l-[#0A4A2C] space-y-3">
-                  <div className="flex justify-between items-start gap-2">
-                    <div>
-                      <h3 className="font-display text-lg font-extrabold">{c.name}</h3>
-                      <p className="text-xs opacity-70">{c.slug} • {c._count?.areas || 0} aree • {c._count?.machines || 0} mezzi • {c._count?.memberships || 0} utenti</p>
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight">Panoramica Circoli</h1>
+              <p className="text-xs opacity-70">Gestisci i circoli, i moduli attivi e accedi ai campi.</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-4">
+              {courses.map(c => {
+                const mods = (c.billingNotes || 'OPERATIONS,IRRIGATION_WEATHER,FINANCIAL_CONTROL').split(',');
+                return (
+                  <div key={c.id} className="card-editorial p-5 border-l-4 border-l-[#0A4A2C] space-y-3">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <h3 className="font-display text-lg font-extrabold">{c.name}</h3>
+                        <p className="text-xs opacity-70">{c.slug} • {c._count?.areas || 0} aree • {c._count?.machines || 0} mezzi • {c._count?.memberships || 0} utenti</p>
+                      </div>
+                    </div>
+                    <div className="flex flex-wrap gap-1.5">
+                      {['OPERATIONS', 'IRRIGATION_WEATHER', 'FINANCIAL_CONTROL'].map(m => (
+                        <button key={m} onClick={() => toggleModule(c, m)} className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${mods.includes(m) ? 'bg-[#0A4A2C] text-white border-[#0A4A2C]' : 'opacity-50'}`}>{m}</button>
+                      ))}
+                    </div>
+                    <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10 text-xs">
+                      <button onClick={() => setSelectedCourseId(c.id)} className="btn-tria px-3 py-1.5 flex items-center gap-1"><Settings className="w-3.5 h-3.5" /> Configura</button>
+                      <button onClick={() => deleteCourse(c)} className="px-3 py-1.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 flex items-center gap-1 font-bold"><Trash2 className="w-3.5 h-3.5" /> Elimina</button>
+                      <button onClick={() => onEnterCourse(c.id)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 flex items-center gap-1 ml-auto font-bold">Apri Campo <ArrowUpRight className="w-3.5 h-3.5" /></button>
                     </div>
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
-                    {['OPERATIONS', 'IRRIGATION_WEATHER', 'FINANCIAL_CONTROL'].map(m => (
-                      <button key={m} onClick={() => toggleModule(c, m)} className={`px-2 py-1 rounded-lg text-[11px] font-bold border ${mods.includes(m) ? 'bg-[#0A4A2C] text-white border-[#0A4A2C]' : 'opacity-50'}`}>{m}</button>
-                    ))}
-                  </div>
-                  <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10 text-xs">
-                    <button onClick={() => setSelectedCourseId(c.id)} className="btn-tria px-3 py-1.5 flex items-center gap-1"><Settings className="w-3.5 h-3.5" /> Configura</button>
-                    <button onClick={() => deleteCourse(c)} className="px-3 py-1.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 flex items-center gap-1 font-bold"><Trash2 className="w-3.5 h-3.5" /> Elimina</button>
-                    <button onClick={() => onEnterCourse(c.id)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 flex items-center gap-1 ml-auto font-bold">Apri Campo <ArrowUpRight className="w-3.5 h-3.5" /></button>
-                  </div>
-                </div>
-              );
-            })}
+                );
+              })}
+            </div>
           </div>
         )}
       </div>
