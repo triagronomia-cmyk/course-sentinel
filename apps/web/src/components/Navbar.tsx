@@ -66,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-lg bg-white dark:bg-slate-700/70 shrink-0">
                   <Eye className="w-3 h-3 text-[#0A4A2C]" />
                   <select value={previewRole} onChange={(e) => onSelectPreviewRole(e.target.value as AppRole | '')} className="bg-transparent text-[11px] font-bold focus:outline-none">
-                    <option value="">Admin</option><option value="DIREZIONE">Direzione</option><option value="AGRONOMO">Agronomo</option><option value="SUPERINTENDENT">Superint.</option><option value="GREENKEEPER">Campo</option>
+                    <option value="">Admin</option><option value="DIREZIONE">Direzione</option><option value="AGRONOMO">Agronomo</option><option value="SUPERINTENDENT">Superintendent</option>
                   </select>
                 </div>
               )}
