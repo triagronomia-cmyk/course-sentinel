@@ -39,7 +39,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div className="flex items-center justify-between gap-2">
             <button onClick={() => onNavigate(user.globalRole === 'ADMIN' ? 'admin' : 'workspace')} className="shrink-0">
-              <span className="inline-flex items-center px-3 py-1 text-xs font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
+              <span className="font-sans h-8 inline-flex items-center px-3.5 text-xs font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
             </button>
             <div className="flex sm:hidden items-center gap-1">
               <select value={i18n.language} onChange={(e) => changeLang(e.target.value as any)} className="bg-emerald-50 dark:bg-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
@@ -56,7 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
 
           {(courses.length > 0 && user.globalRole !== 'GREENKEEPER' || user.globalRole === 'ADMIN') && (
-            <div className="flex items-center gap-1.5 bg-slate-50/90 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-xl sm:rounded-full px-2.5 py-1 text-xs">
+            <div className="font-sans h-9 inline-flex items-center gap-1.5 bg-slate-50/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 text-xs">
               {courses.length > 0 && user.globalRole !== 'GREENKEEPER' && (
                 <select value={activeCourseId} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent font-bold py-1 focus:outline-none flex-1 min-w-0 truncate">
                   {courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
