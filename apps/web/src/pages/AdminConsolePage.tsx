@@ -75,10 +75,10 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
       <aside className="w-full md:w-60 bg-white/95 dark:bg-[#111827]/95 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-sm shrink-0 overflow-hidden">
         <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex flex-col items-center text-center">
           <img src="/logo-completo.png" alt="Triagronomia" className="h-20 w-auto object-contain mb-2 dark:brightness-0 dark:invert" />
-          <span className="inline-block mb-1.5 px-2.5 py-0.5 text-[10px] font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
           <span className="text-sm font-black leading-tight text-[#0A4A2C] dark:text-emerald-400 uppercase tracking-wider">
             PANNELLO DI<br />CONTROLLO
           </span>
+          <span className="inline-block mb-1.5 px-2.5 py-0.5 text-[10px] font-black tracking-widest uppercase rounded-full bg-[#0A4A2C] text-[#D4AF37]">CourseSentinel</span>
         </div>
 
         <nav className="p-2.5 flex md:block gap-1.5 overflow-x-auto md:space-y-1">
