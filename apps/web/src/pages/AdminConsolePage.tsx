@@ -13,7 +13,16 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
   const [lat, setLat] = useState('45.07');
   const [lon, setLon] = useState('7.68');
 
-  const load = async () => { const res = await apiFetch('/api/admin/courses'); setCourses(res.courses || []); };
+  const load = async () => {
+    try {
+      const res = await apiFetch('/api/admin/courses');
+      if (Array.isArray(res.courses) && res.courses.length) { setCourses(res.courses); return; }
+    } catch {}
+    try {
+      const me = await apiFetch('/api/auth/me');
+      setCourses((me.courses || []).map((x: any) => x.course));
+    } catch {}
+  };
   useEffect(() => { load(); }, []);
 
   const createCourse = async (e: React.FormEvent) => {
