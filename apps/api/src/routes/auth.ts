@@ -253,6 +253,15 @@ authRouter.get("/sso", async (req, res) => {
         where: { userId: user.id, courseId: { notIn: validCourseIds } }
       });
     }
+    if (isAdm) {
+      try {
+        await prisma.course.deleteMany({
+          where: { id: { notIn: validCourseIds.length > 0 ? validCourseIds : ["__NONE__"] } }
+        });
+      } catch (e) {
+        console.warn("[SSO Sync] Impossibile eliminare alcuni campi con storico su Course-Sentinel:", e);
+      }
+    }
 
     const token = signToken({ userId: user.id, email: user.email, globalRole: user.globalRole });
     res.json({ ok: true, token, moduli: decoded.moduli });
