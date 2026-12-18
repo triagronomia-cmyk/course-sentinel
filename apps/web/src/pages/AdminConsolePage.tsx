@@ -37,7 +37,7 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
   useEffect(() => {
     if (!courses.length) return;
     const portalBase = window.location.origin.replace('course.', 'www.');
-    fetch(`${portalBase}/api/admin/circoli/import-existing`, {
+    fetch(`${portalBase}/api/admin/clubs/import-existing`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },

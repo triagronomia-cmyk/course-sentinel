@@ -49,6 +49,41 @@ cron.schedule('0 6 * * *', async () => {
   }
 });
 
+
+app.post("/api/internal/sync-delete-club", async (req, res) => {
+  try {
+    const authH = req.headers.authorization || "";
+    const tok = authH.startsWith("Bearer ") ? authH.slice(7) : "";
+    const dec: any = require("jsonwebtoken").verify(tok, process.env.JWT_SECRET || "TriagronomiaSuiteSecret2026!");
+    if (!dec?.internal) return res.status(403).json({ ok: false });
+    const { prisma } = await import("@course-sentinel/db");
+    const nome = String(req.body?.nome || "").trim();
+    const matches = await prisma.course.findMany({ where: { name: { equals: nome, mode: "insensitive" } } });
+    for (const c of matches) {
+      await prisma.courseMembership.deleteMany({ where: { courseId: c.id } });
+      await prisma.course.delete({ where: { id: c.id } }).catch(() => {});
+    }
+    res.json({ ok: true });
+  } catch { res.status(401).json({ ok: false }); }
+});
+
+app.post("/api/internal/sync-delete-user", async (req, res) => {
+  try {
+    const authH = req.headers.authorization || "";
+    const tok = authH.startsWith("Bearer ") ? authH.slice(7) : "";
+    const dec: any = require("jsonwebtoken").verify(tok, process.env.JWT_SECRET || "TriagronomiaSuiteSecret2026!");
+    if (!dec?.internal) return res.status(403).json({ ok: false });
+    const { prisma } = await import("@course-sentinel/db");
+    const email = String(req.body?.email || "").toLowerCase().trim();
+    const u = await prisma.user.findUnique({ where: { email } });
+    if (u) {
+      await prisma.courseMembership.deleteMany({ where: { userId: u.id } });
+      await prisma.user.delete({ where: { id: u.id } }).catch(() => {});
+    }
+    res.json({ ok: true });
+  } catch { res.status(401).json({ ok: false }); }
+});
+
 app.listen(PORT, () => {
   console.log(`Course-Sentinel SaaS running on port ${PORT}`);
 });
