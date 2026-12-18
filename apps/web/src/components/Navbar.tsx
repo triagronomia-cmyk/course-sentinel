@@ -58,7 +58,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {(courses.length > 0 && user.globalRole !== 'GREENKEEPER' || user.globalRole === 'ADMIN') && (
             <div className="font-sans h-9 inline-flex items-center gap-1.5 bg-slate-50/95 dark:bg-slate-800/90 border border-slate-200/90 dark:border-slate-700 rounded-full px-3 text-xs">
               {user.globalRole !== 'GREENKEEPER' && (
-                <select value={activeCourseId} disabled={courses.length === 0} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent text-[11px] font-bold h-7 focus:outline-none w-auto max-w-[165px] sm:max-w-[210px] truncate cursor-pointer">
+                <select value={activeCourseId} disabled={courses.length === 0} onChange={(e) => onSelectCourse(e.target.value)} className="bg-transparent text-[11px] font-bold h-7 focus:outline-none w-auto min-w-[170px] max-w-[210px] truncate cursor-pointer shrink-0">
                   {courses.length === 0 ? <option value="">Nessun campo</option> : courses.map(({ course }) => (<option key={course.id} value={course.id}>{course.name}</option>))}
                 </select>
               )}
