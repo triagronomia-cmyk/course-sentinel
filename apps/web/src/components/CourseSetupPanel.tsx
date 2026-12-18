@@ -31,6 +31,15 @@ export const CourseSetupPanel: React.FC<{ courseId: string; onClose: () => void 
 
   if (!course) return <div className="card-editorial p-6 text-sm">Caricamento...</div>;
 
+  const sectorPlaceholders: Record<string, { site: string; client: string; area: string; m2: string; work: string }> = {
+    GOLF: { site: "Percorso 18 Buche / Club House", client: "Circolo Golf", area: "Green Buca 1", m2: "550", work: "Taglio elicoidale Green" },
+    CALCIO: { site: "Stadio / Centro Sportivo", client: "Società Calcistica", area: "Campo 1 - Erba Naturale", m2: "7140", work: "Taglio strisce pre-partita" },
+    VERDE_PUBBLICO: { site: "Parco Urbano / Appalto Lotto A", client: "Comune / Ente", area: "Prato Centrale / Rotonda", m2: "12000", work: "Sfalcio e raccolta" },
+    MULTI_SPORT: { site: "Complesso Sportivo", client: "Ente / Club", area: "Campo Rugby / Tennis Erba", m2: "8500", work: "Taglio e rigenerazione" },
+  };
+  const sp = sectorPlaceholders[course?.sectorType || "GOLF"] || sectorPlaceholders.GOLF;
+
+
   const tabs = [['areas','Siti, Aree & Lavori'],['fleet','Macchine & Robot'],['team','Operatori & Accessi'],['stock','Prodotti & Carburanti'],['irrig','Irrigatori'],['lookups','Compatibilità'],['users','Utenti']] as const;
 
   return (
@@ -55,6 +64,13 @@ export const CourseSetupPanel: React.FC<{ courseId: string; onClose: () => void 
         </div>
         <button onClick={onClose} className="p-1.5 rounded hover:bg-current/10"><X className="w-5 h-5" /></button>
       </div>
+      
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-xs">
+        <button type="button" onClick={() => setTab('areas')} className={`text-left p-2 rounded-lg transition ${tab === 'areas' ? 'bg-emerald-600 text-white font-bold' : 'hover:bg-white/10'}`}>1. Aree & Lavori</button>
+        <button type="button" onClick={() => setTab('fleet')} className={`text-left p-2 rounded-lg transition ${tab === 'fleet' ? 'bg-emerald-600 text-white font-bold' : 'hover:bg-white/10'}`}>2. Parco Macchine</button>
+        <button type="button" onClick={() => setTab('team')} className={`text-left p-2 rounded-lg transition ${tab === 'team' ? 'bg-emerald-600 text-white font-bold' : 'hover:bg-white/10'}`}>3. Squadra & PIN</button>
+        <button type="button" onClick={() => setTab('stock')} className={`text-left p-2 rounded-lg transition ${tab === 'stock' ? 'bg-emerald-600 text-white font-bold' : 'hover:bg-white/10'}`}>4. Magazzino & Prodotti</button>
+      </div>
       <div className="flex flex-wrap gap-1.5">
         {tabs.map(([k, l]) => <button key={k} onClick={() => setTab(k)} className={`px-3 py-1.5 rounded text-xs font-bold ${tab === k ? 'bg-[#0A4A2C] text-white' : 'border border-current/20'}`}>{l}</button>)}
       </div>
@@ -64,8 +80,8 @@ export const CourseSetupPanel: React.FC<{ courseId: string; onClose: () => void 
           <div className="p-3 rounded-xl bg-current/5 space-y-2">
             <div className="font-bold">Impianti / Società Sportive / Clienti Committenti (opzionale per multi-campo)</div>
             <div className="flex flex-wrap gap-1.5">
-              <input placeholder="Nome Sito / Società (es. Centro Sportivo A)" value={f.sName || ''} onChange={e => setF({ ...f, sName: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
-              <input placeholder="Cliente / Comune" value={f.sClient || ''} onChange={e => setF({ ...f, sClient: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-44" />
+              <input placeholder={sp.site} value={f.sName || ''} onChange={e => setF({ ...f, sName: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
+              <input placeholder={sp.client} value={f.sClient || ''} onChange={e => setF({ ...f, sClient: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-44" />
               <button onClick={() => addItem('site', { name: f.sName, clientName: f.sClient, sortOrder: (course.sites?.length || 0) + 1 })} className="btn-tria px-2.5"><Plus className="w-4 h-4" /></button>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -89,8 +105,8 @@ export const CourseSetupPanel: React.FC<{ courseId: string; onClose: () => void 
                   </select>
                 )}
                 <input placeholder="Cod." value={f.aCode || ''} onChange={e => setF({ ...f, aCode: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-16" />
-                <input placeholder="Nome Area / Campo" value={f.aIt || ''} onChange={e => setF({ ...f, aIt: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
-                <input type="number" placeholder="m²" value={f.aM2 || ''} onChange={e => setF({ ...f, aM2: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-16" />
+                <input placeholder={sp.area} value={f.aIt || ''} onChange={e => setF({ ...f, aIt: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
+                <input type="number" placeholder={sp.m2} value={f.aM2 || ''} onChange={e => setF({ ...f, aM2: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-16" />
                 <label className="flex items-center gap-1 px-2 border border-current/20 rounded"><input type="checkbox" checked={Boolean(f.aRobot)} onChange={e => setF({ ...f, aRobot: e.target.checked })} /> 🤖 Robot</label>
                 <button onClick={() => addItem('area', { siteId: f.aSiteId || null, code: f.aCode, nameIt: f.aIt, surfaceM2: f.aM2, isRobotCovered: f.aRobot, sortOrder: course.areas.length + 1 })} className="btn-tria px-2.5"><Plus className="w-4 h-4" /></button>
               </div>
@@ -100,7 +116,7 @@ export const CourseSetupPanel: React.FC<{ courseId: string; onClose: () => void 
               <div className="font-bold">Tipi di Lavoro</div>
               <div className="flex gap-1.5">
                 <input placeholder="Cod." value={f.wCode || ''} onChange={e => setF({ ...f, wCode: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent w-20" />
-                <input placeholder="Lavoro IT" value={f.wIt || ''} onChange={e => setF({ ...f, wIt: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
+                <input placeholder={sp.work} value={f.wIt || ''} onChange={e => setF({ ...f, wIt: e.target.value })} className="px-2 py-1.5 rounded border border-current/20 bg-transparent flex-1" />
                 <button onClick={() => addItem('workType', { code: f.wCode, nameIt: f.wIt, sortOrder: course.workTypes.length + 1 })} className="btn-tria px-2.5"><Plus className="w-4 h-4" /></button>
               </div>
               {course.workTypes.map((w: any) => <div key={w.id} className="flex justify-between p-2 rounded bg-current/5"><span><b>{w.code}</b> {w.nameIt}</span><button onClick={() => delItem('workType', w.id)} className="text-red-500"><Trash2 className="w-3.5 h-3.5" /></button></div>)}

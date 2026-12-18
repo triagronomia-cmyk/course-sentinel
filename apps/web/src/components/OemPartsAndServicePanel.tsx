@@ -3,12 +3,12 @@ import { ExternalLink, Copy, CheckCircle2, ShoppingCart, ShieldCheck, XCircle, P
 import { AppRole, apiFetch } from '../lib/api';
 
 function getOemCatalogUrl(brand?: string) {
-  const b = (brand || '').toLowerCase();
-  if (b.includes('deere') || b.includes('john')) return 'https://deere.com';
-  if (b.includes('toro')) return 'https://toro.com';
-  if (b.includes('husqvarna')) return 'https://husqvarna.com';
-  if (b.includes('jacobsen')) return 'https://jacobsen.com';
-  return 'https://deere.com';
+  const b = (brand || "").toLowerCase();
+  if (b.includes("deere") || b.includes("john")) return "https://deere.com";
+  if (b.includes("toro")) return "https://toro.com";
+  if (b.includes("husqvarna")) return "https://husqvarna.com";
+  if (b.includes("jacobsen")) return "https://jacobsen.com";
+  return "https://deere.com";
 }
 
 export const OemPartsAndServicePanel: React.FC<{
