@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Shield, Plus, ArrowUpRight, Settings, Building2, LayoutGrid } from 'lucide-react';
+import { Shield, Plus, ArrowUpRight, Settings, Building2, LayoutGrid, Trash2 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { CourseSetupPanel } from '../components/CourseSetupPanel';
 
@@ -27,6 +27,31 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
     setActiveTab('overview');
     load();
   };
+
+  const deleteCourse = async (c: any) => {
+    if (!confirm(`Eliminare definitivamente il campo "${c.name}" e tutti i suoi dati?`)) return;
+    await apiFetch(`/api/admin/courses/${c.id}`, { method: 'DELETE' });
+    await load();
+  };
+
+  useEffect(() => {
+    if (!courses.length) return;
+    const portalBase = window.location.origin.replace('course.', 'www.');
+    fetch(`${portalBase}/api/admin/circoli/import-existing`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        courses: courses.map(c => ({
+          nome: c.name,
+          slug: c.slug,
+          settore: c.sectorType || 'GOLF',
+          lat: c.latitude || 45.07,
+          lon: c.longitude || 7.68,
+        }))
+      })
+    }).catch(() => {});
+  }, [courses]);
 
   const toggleModule = async (course: any, mod: string) => {
     const cur = (course.billingNotes || 'OPERATIONS,IRRIGATION_WEATHER,FINANCIAL_CONTROL').split(',').filter(Boolean);
@@ -119,6 +144,7 @@ export const AdminConsolePage: React.FC<{ onEnterCourse: (courseId: string) => v
                   </div>
                   <div className="flex flex-wrap gap-2 pt-2 border-t border-slate-200/70 dark:border-white/10 text-xs">
                     <button onClick={() => setSelectedCourseId(c.id)} className="btn-tria px-3 py-1.5 flex items-center gap-1"><Settings className="w-3.5 h-3.5" /> Configura</button>
+                    <button onClick={() => deleteCourse(c)} className="px-3 py-1.5 rounded-xl border border-red-500/30 text-red-500 hover:bg-red-500/10 flex items-center gap-1 font-bold"><Trash2 className="w-3.5 h-3.5" /> Elimina</button>
                     <button onClick={() => onEnterCourse(c.id)} className="px-3 py-1.5 rounded-xl border border-slate-300 dark:border-white/15 flex items-center gap-1 ml-auto font-bold">Apri Campo <ArrowUpRight className="w-3.5 h-3.5" /></button>
                   </div>
                 </div>

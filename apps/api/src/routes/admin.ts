@@ -182,3 +182,35 @@ adminRouter.patch("/users/:id/security", async (req, res) => {
   });
   res.json({ ok: true, user: updated });
 });
+
+
+adminRouter.delete("/courses/:id", async (req, res) => {
+  const { id } = req.params;
+  await prisma.$transaction([
+    prisma.workLog.deleteMany({ where: { courseId: id } }),
+    prisma.workOrder.deleteMany({ where: { courseId: id } }),
+    prisma.maintenanceLog.deleteMany({ where: { courseId: id } }),
+    prisma.serviceSchedule.deleteMany({ where: { courseId: id } }),
+    prisma.partOrderRequest.deleteMany({ where: { courseId: id } }),
+    prisma.leaveRequest.deleteMany({ where: { courseId: id } }),
+    prisma.weatherDaily.deleteMany({ where: { courseId: id } }),
+    prisma.irrigationPlan.deleteMany({ where: { courseId: id } }),
+    prisma.irrigationConfig.deleteMany({ where: { courseId: id } }),
+    prisma.lookupWorkArea.deleteMany({ where: { courseId: id } }),
+    prisma.lookupMachineArea.deleteMany({ where: { courseId: id } }),
+    prisma.lookupWorkMachine.deleteMany({ where: { courseId: id } }),
+    prisma.lookupWorkAttachment.deleteMany({ where: { courseId: id } }),
+    prisma.courseArea.deleteMany({ where: { courseId: id } }),
+    prisma.workType.deleteMany({ where: { courseId: id } }),
+    prisma.machine.deleteMany({ where: { courseId: id } }),
+    prisma.attachment.deleteMany({ where: { courseId: id } }),
+    prisma.fuelPrice.deleteMany({ where: { courseId: id } }),
+    prisma.product.deleteMany({ where: { courseId: id } }),
+    prisma.employee.deleteMany({ where: { courseId: id } }),
+    prisma.site.deleteMany({ where: { courseId: id } }),
+    prisma.billingRecord.deleteMany({ where: { courseId: id } }),
+    prisma.courseMembership.deleteMany({ where: { courseId: id } }),
+    prisma.course.delete({ where: { id } }),
+  ]);
+  res.json({ ok: true });
+});
