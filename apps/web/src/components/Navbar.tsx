@@ -36,7 +36,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   if (user) {
     return (
       <header className="w-full h-14 px-3 sm:px-6 border-b border-slate-200/80 dark:border-white/10 bg-white/90 dark:bg-[#0B0F19]/90 backdrop-blur-md flex items-center font-sans relative z-30">
-        <div className="max-w-7xl w-full mx-auto flex items-center justify-between gap-2">
+        <div className="w-full flex items-center justify-end gap-2">
           <div className="flex items-center justify-between gap-2">
             <div className="flex sm:hidden items-center gap-1">
               <select value={i18n.language} onChange={(e) => changeLang(e.target.value as any)} className="bg-emerald-50 dark:bg-slate-800 text-[11px] font-extrabold px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700">
