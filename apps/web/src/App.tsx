@@ -6,6 +6,7 @@ import { CompanyHomePage, ProductDetailPage, LoginPage } from './pages/PublicPag
 import { FieldEntryPage } from './pages/FieldEntryPage';
 import { ControlRoomPage } from './pages/ControlRoomPage';
 import { AdminConsolePage } from './pages/AdminConsolePage';
+import { AgronomistDashboard } from './pages/AgronomistDashboard';
 import { AppRole, CourseItem, apiFetch } from './lib/api';
 
 export function App() {
@@ -53,7 +54,7 @@ export function App() {
       if (me.courses?.length > 0) {
         setActiveCourseId((prev) => prev || me.courses[0].course.id);
       }
-      setPage(me.user.globalRole === 'ADMIN' ? 'admin' : 'workspace');
+      setPage(me.user.globalRole === 'ADMIN' ? 'admin' : me.user.globalRole === 'AGRONOMO' ? 'agronomo' : 'workspace');
     } catch {
       localStorage.removeItem('cs_token');
       window.location.replace(window.location.origin.replace('course.', 'www.') + '/login');
@@ -159,6 +160,15 @@ export function App() {
                 setActiveCourseId(id);
                 setPage('workspace');
               }}
+            />
+          </div>
+        )}
+
+        {user && page === 'agronomo' && (
+          <div className="max-w-7xl mx-auto px-4 py-8">
+            <AgronomistDashboard
+              courses={courses}
+              onEnterCourse={(id) => { setActiveCourseId(id); setPage('workspace'); }}
             />
           </div>
         )}
