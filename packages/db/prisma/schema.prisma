@@ -98,6 +98,8 @@ model User {
 
 model Course {
   id               String        @id @default(cuid())
+  masterCampoId    Int?
+  portalId         Int?
   name             String
   slug             String        @unique
   sectorType       SectorType    @default(GOLF)

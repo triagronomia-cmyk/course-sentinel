@@ -2,6 +2,7 @@ import jwt from "jsonwebtoken";
 import { Router } from 'express';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@course-sentinel/db';
+import { getCampoByPortal } from '../services/masterClient.js';
 import { AuthedRequest, requireAuth, signToken } from '../middleware/auth';
 
 export const authRouter = Router();
@@ -240,6 +241,22 @@ authRouter.get("/sso", async (req, res) => {
         });
       }
       validCourseIds.push(course.id);
+
+      // Fase 2: arricchisci il Course con il master data (se portalId disponibile).
+      // Fallback: se il master non risponde, il Course resta com'è (dati dal JWT).
+      if (c.portalId) {
+        try {
+          const master = await getCampoByPortal(Number(c.portalId));
+          if (master) {
+            await prisma.course.update({
+              where: { id: course.id },
+              data: { masterCampoId: master.id, portalId: Number(c.portalId) },
+            });
+          }
+        } catch (e) {
+          console.warn("[master] getCampoByPortal fallito:", (e as any)?.message ?? e);
+        }
+      }
       if (!isAdm) {
         await prisma.courseMembership.upsert({
           where: { userId_courseId: { userId: user.id, courseId: course.id } },
